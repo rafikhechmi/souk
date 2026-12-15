@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import { PropertyFilters } from '../../../core/models/property.model';
 import { PropertyService } from './property.service';
 

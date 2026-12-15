@@ -1,6 +1,6 @@
 # Darna
 
-Darna is a frontend-only Tunisian property marketplace built with Angular 22, TypeScript, RxJS, Leaflet, and OpenStreetMap. Listings are served by a typed mock-data service so the UI runs without a backend; `PropertyService` is the integration point for replacing the mock implementation with REST calls.
+Darna is a frontend-only Tunisian property marketplace built with Angular 19, TypeScript, RxJS, Leaflet, and OpenStreetMap. Listings are served by a typed mock-data service so the UI runs without a backend; `PropertyService` is the integration point for replacing the mock implementation with REST calls.
 
 ## Run locally
 
