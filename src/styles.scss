@@ -1,0 +1,114 @@
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  min-width: 320px;
+  min-height: 100%;
+  margin: 0;
+  background: #fff;
+}
+
+body {
+  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+button,
+input,
+select {
+  font: inherit;
+}
+
+.price-marker-container {
+  border: 0;
+  background: transparent;
+}
+
+.price-marker {
+  display: block;
+  width: max-content;
+  max-width: 92px;
+  padding: 7px 9px;
+  border: 2px solid #fff;
+  border-radius: 6px;
+  color: #fff;
+  background: #12394b;
+  box-shadow: 0 2px 7px rgba(13, 35, 49, 0.3);
+  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  font-size: 10px;
+  font-weight: 750;
+  line-height: 1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.price-marker::after {
+  position: absolute;
+  bottom: -6px;
+  left: calc(50% - 5px);
+  width: 9px;
+  height: 9px;
+  transform: rotate(45deg);
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  background: #12394b;
+  content: '';
+}
+
+.price-marker.is-active {
+  z-index: 2;
+  color: #12394b;
+  background: #55d0bd;
+  transform: scale(1.09);
+}
+
+.price-marker.is-active::after {
+  background: #55d0bd;
+}
+
+.property-popup .leaflet-popup-content-wrapper {
+  border-radius: 8px;
+}
+
+.property-popup .leaflet-popup-content {
+  margin: 12px 14px;
+}
+
+.map-popup-content {
+  display: grid;
+  gap: 5px;
+  color: #273f4e;
+  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  font-size: 11px;
+}
+
+.map-popup-content strong {
+  max-width: 220px;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.map-popup-content a {
+  margin-top: 4px;
+  color: #0b8179;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.marker-cluster-small,
+.marker-cluster-medium,
+.marker-cluster-large {
+  color: #fff;
+  background: rgba(11, 129, 121, 0.28);
+}
+
+.marker-cluster-small div,
+.marker-cluster-medium div,
+.marker-cluster-large div {
+  color: #fff;
+  background: #0b8179;
+  font-family: Inter, 'Segoe UI', Arial, sans-serif;
+  font-weight: 700;
+}

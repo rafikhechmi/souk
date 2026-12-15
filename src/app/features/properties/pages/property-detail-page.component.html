@@ -1,0 +1,87 @@
+@if (property$ | async; as property) {
+  <main class="detail-page">
+    <a class="back-link" routerLink="/">← Retour aux annonces</a>
+    <div class="detail-heading">
+      <div>
+        <p class="eyebrow">{{ property.delegation }}, {{ property.governorate }}</p>
+        <h1>{{ property.title }}</h1>
+        <p class="address">{{ property.address }}</p>
+      </div>
+      <p class="detail-price">
+        <strong>{{ property.price | number }} TND</strong>
+        @if (property.transactionType === 'rent') {
+          <span>/ mois</span>
+        }
+      </p>
+    </div>
+
+    <div class="photo-grid">
+      @for (image of property.images; track image; let first = $first) {
+        <img
+          [src]="image"
+          [alt]="property.title + (first ? ', photo principale' : '')"
+          [class.primary-photo]="first"
+        />
+      }
+    </div>
+
+    <div class="detail-columns">
+      <section class="description-panel">
+        <div class="detail-tags">
+          <span>{{ property.transactionType === 'rent' ? 'À louer' : 'À vendre' }}</span>
+          <span>{{ propertyTypeLabel(property.propertyType) }}</span>
+          @if (property.furnished) {
+            <span>Meublé</span>
+          }
+        </div>
+        <h2>À propos de ce bien</h2>
+        <p>{{ property.description }}</p>
+        <div class="detail-specs">
+          @if (property.bedrooms > 0) {
+            <span
+              ><b>{{ property.bedrooms }}</b> chambres</span
+            >
+          }
+          @if (property.bathrooms > 0) {
+            <span
+              ><b>{{ property.bathrooms }}</b>
+              {{ property.bathrooms === 1 ? 'salle de bain' : 'salles de bain' }}</span
+            >
+          }
+          <span
+            ><b>{{ property.surface }}</b> m² habitables</span
+          >
+          <span
+            ><b>{{ property.parking ? 'Oui' : 'Non' }}</b> parking</span
+          >
+        </div>
+        <h2>Emplacement</h2>
+        <p>{{ property.address }}, {{ property.delegation }}, {{ property.governorate }}</p>
+        <p class="coordinates">Coordonnées : {{ property.latitude }}, {{ property.longitude }}</p>
+      </section>
+
+      <aside class="contact-card">
+        <p class="contact-label">PROPOSÉ PAR</p>
+        <h2>{{ property.ownerName }}</h2>
+        <p>Contact direct avec le propriétaire</p>
+        <a class="contact-button" [href]="'tel:' + property.ownerPhone"
+          >Appeler {{ property.ownerPhone }}</a
+        >
+        <a
+          class="message-button"
+          [href]="'https://wa.me/' + property.ownerPhone.replace('+', '').replaceAll(' ', '')"
+          target="_blank"
+          rel="noopener noreferrer"
+          >Contacter sur WhatsApp</a
+        >
+        <small>Annonce publiée le {{ property.createdAt }}</small>
+      </aside>
+    </div>
+  </main>
+} @else {
+  <main class="not-found">
+    <h1>Ce bien est introuvable</h1>
+    <p>L’annonce n’existe plus ou son adresse est incorrecte.</p>
+    <a routerLink="/">Retour aux annonces</a>
+  </main>
+}

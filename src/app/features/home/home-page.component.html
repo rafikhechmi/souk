@@ -1,0 +1,296 @@
+<main>
+  <section class="search-hero">
+    <div class="hero-copy">
+      <p class="eyebrow">VOTRE PROCHAIN CHAPITRE COMMENCE ICI</p>
+      <h1>Trouvez votre place<br /><span>en Tunisie.</span></h1>
+      <p class="hero-description">
+        Des appartements en ville aux maisons en bord de mer, trouvez le lieu qui vous ressemble.
+      </p>
+    </div>
+
+    <form class="search-panel" (ngSubmit)="search()">
+      <div class="transaction-tabs" role="group" aria-label="Type de transaction">
+        <button
+          type="button"
+          [class.active]="filters.transactionType === ''"
+          [attr.aria-pressed]="filters.transactionType === ''"
+          (click)="selectTransaction('')"
+        >
+          Tout
+        </button>
+        <button
+          type="button"
+          [class.active]="filters.transactionType === 'rent'"
+          [attr.aria-pressed]="filters.transactionType === 'rent'"
+          (click)="selectTransaction('rent')"
+        >
+          À louer
+        </button>
+        <button
+          type="button"
+          [class.active]="filters.transactionType === 'sale'"
+          [attr.aria-pressed]="filters.transactionType === 'sale'"
+          (click)="selectTransaction('sale')"
+        >
+          À vendre
+        </button>
+      </div>
+
+      @if (locationsError) {
+        <p class="location-error" role="alert">
+          Les localisations n’ont pas pu être chargées : {{ locationsError }}
+        </p>
+      }
+
+      <div class="filter-grid">
+        <label class="filter-control location-control">
+          <span>Gouvernorat</span>
+          <select
+            name="governorate"
+            [(ngModel)]="filters.governorate"
+            (ngModelChange)="onGovernorateChange()"
+          >
+            <option value="">Toute la Tunisie</option>
+            @for (location of locations; track location.governorate) {
+              <option [value]="location.governorate">{{ location.governorate }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-control">
+          <span>Délégation</span>
+          <select
+            name="delegation"
+            [(ngModel)]="filters.delegation"
+            [disabled]="!filters.governorate"
+          >
+            <option value="">Toutes</option>
+            @for (delegation of delegations; track delegation) {
+              <option [value]="delegation">{{ delegation }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-control">
+          <span>Type de bien</span>
+          <select name="propertyType" [(ngModel)]="filters.propertyType">
+            <option value="">Tous les types</option>
+            @for (type of propertyTypes; track type.value) {
+              <option [value]="type.value">{{ type.label }}</option>
+            }
+          </select>
+        </label>
+
+        <label class="filter-control">
+          <span>Prix minimum <small>(TND)</small></span>
+          <input
+            name="minPrice"
+            type="number"
+            min="0"
+            placeholder="Sans minimum"
+            [(ngModel)]="filters.minPrice"
+          />
+        </label>
+
+        <label class="filter-control">
+          <span>Prix maximum <small>(TND)</small></span>
+          <input
+            name="maxPrice"
+            type="number"
+            min="0"
+            placeholder="Sans maximum"
+            [(ngModel)]="filters.maxPrice"
+          />
+        </label>
+
+        <label class="filter-control">
+          <span>Chambres</span>
+          <select name="bedrooms" [(ngModel)]="filters.bedrooms">
+            <option [ngValue]="null">Indifférent</option>
+            <option [ngValue]="1">1 chambre et +</option>
+            <option [ngValue]="2">2 chambres et +</option>
+            <option [ngValue]="3">3 chambres et +</option>
+            <option [ngValue]="4">4 chambres et +</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="filter-footer">
+        <div class="feature-filters">
+          <label
+            ><input name="furnished" type="checkbox" [(ngModel)]="filters.furnished" />
+            Meublé</label
+          >
+          <label
+            ><input name="parking" type="checkbox" [(ngModel)]="filters.parking" /> Parking</label
+          >
+          <button type="button" class="reset-button" (click)="resetFilters()">Réinitialiser</button>
+        </div>
+        <button type="submit" class="search-button">
+          <span aria-hidden="true">⌕</span>
+          Rechercher
+        </button>
+      </div>
+    </form>
+
+    <div class="trust-row">
+      <span><b>●</b> Annonces vérifiées</span>
+      <span><b>●</b> Partout en Tunisie</span>
+      <span><b>●</b> Contact direct</span>
+    </div>
+  </section>
+
+  <section class="results-section" aria-label="Résultats de recherche">
+    <div class="results-heading">
+      <div>
+        <p class="eyebrow">LE BON ENDROIT VOUS ATTEND</p>
+        <h2>Explorez les biens</h2>
+        <p class="result-count">
+          @if (loading) {
+            Recherche des biens…
+          } @else {
+            {{ properties.length }} bien{{ properties.length === 1 ? '' : 's' }}
+            @if (filters.transactionType === 'rent') {
+              à louer
+            }
+            @if (filters.transactionType === 'sale') {
+              à vendre
+            }
+            disponibles
+          }
+        </p>
+      </div>
+      <div class="view-switch" role="group" aria-label="Choisir la vue">
+        <button
+          type="button"
+          [class.active]="view === 'list'"
+          [attr.aria-pressed]="view === 'list'"
+          (click)="view = 'list'"
+        >
+          <span aria-hidden="true">▤</span> Liste
+        </button>
+        <button
+          type="button"
+          [class.active]="view === 'map'"
+          [attr.aria-pressed]="view === 'map'"
+          (click)="view = 'map'"
+        >
+          <span aria-hidden="true">⌖</span> Carte
+        </button>
+      </div>
+    </div>
+
+    <div class="results-layout" [class.map-only]="view === 'map'">
+      <div class="listing-panel" [class.mobile-hidden]="view === 'map'">
+        <div class="listing-toolbar">
+          <span>Biens récents</span>
+          <span class="sort-label">TND <span aria-hidden="true">⌄</span></span>
+        </div>
+
+        @if (loading) {
+          <div class="state-card" role="status">
+            <span class="loading-spinner" aria-hidden="true"></span>
+            <p>Nous recherchons les meilleures annonces pour vous…</p>
+          </div>
+        } @else if (errorMessage) {
+          <div class="state-card empty-state" role="alert">
+            <h3>La recherche a échoué</h3>
+            <p>{{ errorMessage }}</p>
+            <button type="button" class="secondary-button" (click)="search()">Réessayer</button>
+          </div>
+        } @else if (properties.length === 0) {
+          <div class="state-card empty-state">
+            <span class="empty-icon" aria-hidden="true">⌕</span>
+            <h3>Aucun bien trouvé</h3>
+            <p>Essayez d’élargir votre recherche ou de modifier vos filtres.</p>
+            <button type="button" class="secondary-button" (click)="resetFilters()">
+              Effacer les filtres
+            </button>
+          </div>
+        } @else {
+          <div class="property-list">
+            @for (property of properties; track property.id) {
+              <article
+                class="property-card"
+                [class.is-selected]="selectedPropertyId === property.id"
+                (mouseenter)="activePropertyId = property.id"
+                (mouseleave)="activePropertyId = null"
+                (click)="selectCardProperty(property)"
+              >
+                <div class="property-image-wrap">
+                  <img [src]="property.images[0]" [alt]="property.title" loading="lazy" />
+                  @if (property.featured) {
+                    <span class="featured-badge">À la une</span>
+                  }
+                  <button
+                    class="save-button"
+                    type="button"
+                    [class.saved]="savedPropertyIds.has(property.id)"
+                    [attr.aria-label]="
+                      savedPropertyIds.has(property.id)
+                        ? 'Retirer des favoris'
+                        : 'Ajouter aux favoris'
+                    "
+                    (click)="toggleSaved(property.id, $event)"
+                  >
+                    {{ savedPropertyIds.has(property.id) ? '♥' : '♡' }}
+                  </button>
+                </div>
+                <div class="property-content">
+                  <div class="card-meta">
+                    <span class="transaction-badge">{{
+                      property.transactionType === 'rent' ? 'À louer' : 'À vendre'
+                    }}</span>
+                    <span>{{ typeLabel(property.propertyType) }}</span>
+                  </div>
+                  <h3>{{ property.title }}</h3>
+                  <p class="property-location">
+                    <span aria-hidden="true">⌖</span> {{ property.delegation }},
+                    {{ property.governorate }}
+                  </p>
+                  <p class="property-description">{{ property.description }}</p>
+                  <div class="property-specs">
+                    @if (property.bedrooms > 0) {
+                      <span><b>⌂</b> {{ property.bedrooms }} ch.</span>
+                    }
+                    @if (property.bathrooms > 0) {
+                      <span><b>◌</b> {{ property.bathrooms }} sdb</span>
+                    }
+                    <span><b>▱</b> {{ property.surface }} m²</span>
+                  </div>
+                  <div class="card-bottom">
+                    <p class="property-price">
+                      <strong>{{ formatPrice(property.price) }} <small>TND</small></strong>
+                      @if (property.transactionType === 'rent') {
+                        <span>/ mois</span>
+                      }
+                    </p>
+                    <a
+                      [routerLink]="['/properties', property.id]"
+                      (click)="$event.stopPropagation()"
+                    >
+                      Voir le bien <span aria-hidden="true">→</span>
+                    </a>
+                  </div>
+                </div>
+              </article>
+            }
+          </div>
+        }
+      </div>
+
+      <div class="map-panel" [class.mobile-visible]="view === 'map'">
+        <app-property-map
+          [properties]="properties"
+          [activePropertyId]="activePropertyId"
+          [selectedPropertyId]="selectedPropertyId"
+          (propertySelected)="onPropertySelected($event)"
+          (mapBoundsChanged)="onMapBoundsChanged($event)"
+        />
+        <div class="map-caption">
+          <span class="map-dot"></span> {{ properties.length }} biens sur la carte
+        </div>
+      </div>
+    </div>
+  </section>
+</main>

@@ -1,0 +1,46 @@
+<header class="site-header">
+  <div class="header-inner">
+    <a class="brand" routerLink="/" aria-label="Darna, accueil">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 32 32" role="presentation">
+          <path d="M4 15.2 16 5l12 10.2v12.1h-9.2v-8.1h-5.6v8.1H4z" />
+          <path d="M10 13.4v-5h4.2" />
+        </svg>
+      </span>
+      <span class="brand-name">darna<span>.</span></span>
+    </a>
+
+    <nav class="main-navigation" aria-label="Navigation principale">
+      <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }"
+        >Accueil</a
+      >
+      <a routerLink="/" [queryParams]="{ transactionType: 'rent' }">Louer</a>
+      <a routerLink="/" [queryParams]="{ transactionType: 'sale' }">Acheter</a>
+    </nav>
+
+    <div class="header-actions">
+      <button class="list-property-link" type="button" (click)="showAccountNotice('listing')">
+        <span aria-hidden="true">＋</span> Déposer une annonce
+      </button>
+      <span class="action-divider" aria-hidden="true"></span>
+      <button class="text-action" type="button" (click)="showAccountNotice('login')">
+        Connexion
+      </button>
+      <button class="register-button" type="button" (click)="showAccountNotice('register')">
+        Créer un compte
+      </button>
+      <label class="language-picker">
+        <span class="visually-hidden">Langue</span>
+        <select name="language" [(ngModel)]="language" (ngModelChange)="changeLanguage()">
+          <option value="fr">FR</option>
+          <option value="ar">عربي</option>
+        </select>
+      </label>
+    </div>
+  </div>
+  @if (accountNotice) {
+    <div class="account-notice" role="status">{{ accountNotice }}</div>
+  }
+</header>
+
+<router-outlet />
