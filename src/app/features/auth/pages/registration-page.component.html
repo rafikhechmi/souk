@@ -1,0 +1,294 @@
+<main class="auth-page registration-page">
+  <section class="auth-card registration-card">
+    <aside class="auth-aside">
+      <a routerLink="/" class="auth-brand" [attr.aria-label]="translate('Retour à Darna')">
+        <span class="auth-brand-mark">⌂</span><span>darna<span class="brand-dot">.</span></span>
+      </a>
+      <div class="auth-aside-copy">
+        <p class="auth-kicker">{{ translate('BIENVENUE DANS LA COMMUNAUTÉ') }}</p>
+        <h1>{{ translate('Un bon chez-soi change tout.') }}</h1>
+        <p>
+          {{ translate('Créez votre espace et donnez vie à vos projets immobiliers en Tunisie.') }}
+        </p>
+      </div>
+      <p class="auth-aside-foot">
+        {{ translate('Particulier ou professionnel, vous êtes chez vous.') }}
+      </p>
+    </aside>
+
+    <section class="auth-form-panel">
+      <a routerLink="/" class="mobile-auth-brand">{{ translate('← Retour à Darna') }}</a>
+      <p class="auth-kicker">{{ translate('REJOIGNEZ DARNA') }}</p>
+      <h2>{{ translate('Créer votre compte') }}</h2>
+      <p class="auth-subtitle">
+        {{ translate('Choisissez le profil qui correspond à votre activité.') }}
+      </p>
+
+      <div
+        class="account-type-options"
+        role="group"
+        [attr.aria-label]="translate('Type de compte')"
+      >
+        <button
+          type="button"
+          class="account-type-card"
+          [class.selected]="accountType === 'INDIVIDUAL'"
+          [attr.aria-pressed]="accountType === 'INDIVIDUAL'"
+          (click)="selectAccountType('INDIVIDUAL')"
+        >
+          <span class="account-type-icon" aria-hidden="true">♙</span>
+          <span
+            ><strong>{{ translate('Particulier') }}</strong
+            ><small>{{ translate('Locataire ou propriétaire') }}</small></span
+          >
+          <span class="selection-indicator" aria-hidden="true"></span>
+        </button>
+        <button
+          type="button"
+          class="account-type-card"
+          [class.selected]="accountType === 'COMPANY'"
+          [attr.aria-pressed]="accountType === 'COMPANY'"
+          (click)="selectAccountType('COMPANY')"
+        >
+          <span class="account-type-icon company-icon" aria-hidden="true">▦</span>
+          <span
+            ><strong>{{ translate('Agence / Société') }}</strong
+            ><small>{{ translate('Professionnel immobilier') }}</small></span
+          >
+          <span class="selection-indicator" aria-hidden="true"></span>
+        </button>
+      </div>
+
+      @if (errorMessage) {
+        <div class="form-alert error-alert" role="alert">{{ translate(errorMessage) }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+        @if (accountType === 'INDIVIDUAL') {
+          <div class="auth-grid">
+            <label class="auth-field">
+              <span>{{ translate('Prénom') }}</span>
+              <input
+                formControlName="firstName"
+                autocomplete="given-name"
+                [placeholder]="translate('Votre prénom')"
+              />
+              @if (fieldInvalid('firstName')) {
+                <small class="field-error">{{ translate('Le prénom est obligatoire.') }}</small>
+              }
+            </label>
+            <label class="auth-field">
+              <span>{{ translate('Nom') }}</span>
+              <input
+                formControlName="lastName"
+                autocomplete="family-name"
+                [placeholder]="translate('Votre nom')"
+              />
+              @if (fieldInvalid('lastName')) {
+                <small class="field-error">{{ translate('Le nom est obligatoire.') }}</small>
+              }
+            </label>
+          </div>
+        } @else {
+          <label class="auth-field">
+            <span>{{ translate('Nom de l’agence / société') }}</span>
+            <input
+              formControlName="companyName"
+              autocomplete="organization"
+              [placeholder]="translate('Votre société')"
+            />
+            @if (fieldInvalid('companyName')) {
+              <small class="field-error">{{
+                translate('Le nom de la société est obligatoire.')
+              }}</small>
+            }
+          </label>
+          <label class="auth-field">
+            <span>{{ translate('Matricule fiscal / registre de commerce') }}</span>
+            <input
+              formControlName="registrationNumber"
+              [placeholder]="translate('Identifiant d’enregistrement')"
+            />
+            @if (fieldInvalid('registrationNumber')) {
+              <small class="field-error">{{ translate('Ce numéro est obligatoire.') }}</small>
+            }
+          </label>
+          <div class="auth-grid">
+            <label class="auth-field">
+              <span>{{ translate('Prénom du contact') }}</span>
+              <input formControlName="contactFirstName" autocomplete="given-name" />
+              @if (fieldInvalid('contactFirstName')) {
+                <small class="field-error">{{ translate('Le prénom est obligatoire.') }}</small>
+              }
+            </label>
+            <label class="auth-field">
+              <span>{{ translate('Nom du contact') }}</span>
+              <input formControlName="contactLastName" autocomplete="family-name" />
+              @if (fieldInvalid('contactLastName')) {
+                <small class="field-error">{{ translate('Le nom est obligatoire.') }}</small>
+              }
+            </label>
+          </div>
+          <label class="auth-field">
+            <span>{{ translate('Adresse de l’entreprise') }}</span>
+            <input
+              formControlName="address"
+              autocomplete="street-address"
+              [placeholder]="translate('Adresse complète')"
+            />
+            @if (fieldInvalid('address')) {
+              <small class="field-error">{{ translate('L’adresse est obligatoire.') }}</small>
+            }
+          </label>
+          <label class="auth-field">
+            <span>{{ translate('Gouvernorat') }}</span>
+            <select formControlName="governorate">
+              <option value="">{{ translate('Choisir un gouvernorat') }}</option>
+              @for (governorate of governorates; track governorate) {
+                <option [value]="governorate">{{ governorate }}</option>
+              }
+            </select>
+            @if (fieldInvalid('governorate')) {
+              <small class="field-error">{{ translate('Choisissez un gouvernorat.') }}</small>
+            }
+          </label>
+        }
+
+        <label class="auth-field">
+          <span>{{
+            translate(accountType === 'COMPANY' ? 'E-mail professionnel' : 'Adresse e-mail')
+          }}</span>
+          <input
+            type="email"
+            formControlName="email"
+            autocomplete="email"
+            placeholder="vous@exemple.tn"
+          />
+          @if (fieldInvalid('email')) {
+            <small class="field-error">
+              {{
+                form.controls.email.hasError('required')
+                  ? translate('L’adresse e-mail est obligatoire.')
+                  : translate('Entrez une adresse e-mail valide.')
+              }}
+            </small>
+          }
+        </label>
+        <label class="auth-field">
+          <span>{{
+            translate(accountType === 'COMPANY' ? 'Téléphone de l’entreprise' : 'Téléphone')
+          }}</span>
+          <span class="phone-input">
+            <span aria-hidden="true">🇹🇳 +216</span>
+            <input
+              type="tel"
+              inputmode="numeric"
+              formControlName="phoneNational"
+              autocomplete="tel-national"
+              maxlength="8"
+              placeholder="20 123 456"
+            />
+          </span>
+          @if (fieldInvalid('phoneNational')) {
+            <small class="field-error">{{
+              translate('Entrez un numéro tunisien valide de 8 chiffres.')
+            }}</small>
+          }
+        </label>
+
+        <div class="auth-grid">
+          <label class="auth-field">
+            <span>{{ translate('Mot de passe') }}</span>
+            <input
+              [type]="passwordVisible ? 'text' : 'password'"
+              formControlName="password"
+              autocomplete="new-password"
+              [placeholder]="translate('8 caractères minimum.')"
+            />
+            @if (fieldInvalid('password')) {
+              <small class="field-error">
+                {{
+                  form.controls.password.hasError('required')
+                    ? translate('Le mot de passe est obligatoire.')
+                    : translate('8 caractères minimum.')
+                }}
+              </small>
+            }
+          </label>
+          <label class="auth-field">
+            <span>{{ translate('Confirmer le mot de passe') }}</span>
+            <input
+              [type]="passwordVisible ? 'text' : 'password'"
+              formControlName="confirmPassword"
+              autocomplete="new-password"
+              [placeholder]="translate('Répétez le mot de passe')"
+            />
+            @if (fieldInvalid('confirmPassword') || passwordsMismatch) {
+              <small class="field-error">
+                {{
+                  passwordsMismatch
+                    ? translate('Les mots de passe ne correspondent pas.')
+                    : translate('Confirmez votre mot de passe.')
+                }}
+              </small>
+            }
+          </label>
+        </div>
+        <button
+          type="button"
+          class="password-toggle registration-password-toggle"
+          (click)="passwordVisible = !passwordVisible"
+          [attr.aria-label]="
+            translate(passwordVisible ? 'Masquer les mots de passe' : 'Afficher les mots de passe')
+          "
+        >
+          {{
+            translate(passwordVisible ? 'Masquer les mots de passe' : 'Afficher les mots de passe')
+          }}
+        </button>
+
+        <label class="check-line terms-line">
+          <input type="checkbox" formControlName="termsAccepted" />
+          <span>{{
+            translate('J’accepte les conditions d’utilisation et la politique de confidentialité.')
+          }}</span>
+        </label>
+        @if (fieldInvalid('termsAccepted')) {
+          <small class="field-error">{{
+            translate('Vous devez accepter les conditions pour continuer.')
+          }}</small>
+        }
+
+        @if (accountType === 'COMPANY') {
+          <p class="verification-note">
+            <strong>{{ translate('Vérification de l’agence') }}</strong>
+            {{
+              translate(
+                'Votre profil professionnel sera créé avec le statut « En attente ». Aucune vérification externe n’est effectuée en mode démo.'
+              )
+            }}
+          </p>
+        }
+
+        <button class="auth-submit" type="submit" [disabled]="loading">
+          @if (loading) {
+            {{ translate('Création') }}…
+          } @else {
+            {{ translate('Créer mon compte') }}
+          }
+        </button>
+      </form>
+
+      <p class="auth-switch">
+        {{ translate('Déjà membre ?') }} <a routerLink="/login">{{ translate('Se connecter') }}</a>
+      </p>
+      <p class="mock-disclaimer">
+        {{
+          translate(
+            'Mode démonstration : les données et l’authentification restent locales à cette session.'
+          )
+        }}
+      </p>
+    </section>
+  </section>
+</main>

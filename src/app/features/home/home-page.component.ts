@@ -10,8 +10,11 @@ import {
   PropertyType,
   TransactionType,
 } from '../../core/models/property.model';
+import { GeoPoint, NearbyProperty, NearbySortOrder } from '../../core/models/geo.model';
 import { PropertyService } from '../properties/services/property.service';
+import { NearbyPropertiesService } from '../properties/services/nearby-properties.service';
 import { PropertyMapComponent } from '../map/components/property-map.component';
+import { LanguageService } from '../../core/services/language.service';
 
 @Component({
   selector: 'app-home-page',
@@ -22,6 +25,8 @@ import { PropertyMapComponent } from '../map/components/property-map.component';
 })
 export class HomePageComponent implements OnInit {
   private readonly propertyService = inject(PropertyService);
+  private readonly nearbyPropertiesService = inject(NearbyPropertiesService);
+  readonly languageService = inject(LanguageService);
   private readonly route = inject(ActivatedRoute);
   private readonly destroyRef = inject(DestroyRef);
   @ViewChild(PropertyMapComponent) private propertyMap?: PropertyMapComponent;
@@ -41,6 +46,20 @@ export class HomePageComponent implements OnInit {
   activePropertyId: string | null = null;
   selectedPropertyId: string | null = null;
   savedPropertyIds = new Set<string>();
+  nearbyProperties: NearbyProperty[] = [];
+  selectedProperty: Property | null = null;
+  userLocation: GeoPoint | null = null;
+  readonly proximityRadii = [
+    { meters: 500, label: '500 m' },
+    { meters: 1000, label: '1 km' },
+    { meters: 2000, label: '2 km' },
+    { meters: 5000, label: '5 km' },
+    { meters: 10000, label: '10 km' },
+  ];
+  radiusMeters = 2000;
+  nearbySortOrder: NearbySortOrder = 'nearest';
+  locating = false;
+  locationMessage = '';
   view: 'list' | 'map' = 'list';
   loading = true;
   mapBounds?: PropertyBounds;
@@ -107,11 +126,87 @@ export class HomePageComponent implements OnInit {
 
   onPropertySelected(id: string): void {
     this.selectedPropertyId = id;
+    this.userLocation = null;
+    const property =
+      this.properties.find((item) => item.id === id) ??
+      this.nearbyProperties.find((item) => item.property.id === id)?.property;
+    if (property) {
+      this.selectedProperty = property;
+      this.refreshNearbyProperties();
+      return;
+    }
+
+    this.propertyService
+      .getPropertyById(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((selected) => {
+        this.selectedProperty = selected ?? null;
+        this.refreshNearbyProperties();
+      });
   }
 
   selectCardProperty(property: Property): void {
     this.selectedPropertyId = property.id;
+    this.selectedProperty = property;
+    this.userLocation = null;
+    this.locationMessage = '';
+    this.refreshNearbyProperties();
     this.propertyMap?.centerOnProperty(property);
+  }
+
+  selectNearbyProperty(item: NearbyProperty): void {
+    this.selectCardProperty(item.property);
+  }
+
+  onRadiusChange(): void {
+    this.refreshNearbyProperties();
+  }
+
+  onNearbySortChange(order: NearbySortOrder): void {
+    this.nearbySortOrder = order;
+    this.refreshNearbyProperties();
+  }
+
+  locateMe(): void {
+    if (!navigator.geolocation) {
+      this.locationMessage = 'La géolocalisation n’est pas disponible sur cet appareil.';
+      return;
+    }
+
+    this.locating = true;
+    this.locationMessage = '';
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        const location: GeoPoint = {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude,
+        };
+        this.userLocation = location;
+        this.selectedProperty = null;
+        this.selectedPropertyId = null;
+        this.locating = false;
+        this.propertyMap?.centerOnLocation(location);
+        this.refreshNearbyProperties();
+      },
+      (error) => {
+        this.locating = false;
+        this.locationMessage =
+          error.code === error.PERMISSION_DENIED
+            ? 'Autorisation de localisation refusée. Vous pouvez toujours choisir un bien sur la carte.'
+            : 'Votre position est momentanément indisponible.';
+      },
+      { enableHighAccuracy: false, maximumAge: 60_000, timeout: 10_000 },
+    );
+  }
+
+  formatDistance(distanceMeters: number): string {
+    return distanceMeters < 1000
+      ? `${Math.round(distanceMeters)} m`
+      : `${(distanceMeters / 1000).toFixed(1)} km`;
+  }
+
+  translate(text: string): string {
+    return this.languageService.translate(text);
   }
 
   toggleSaved(id: string, event: Event): void {
@@ -159,6 +254,38 @@ export class HomePageComponent implements OnInit {
           this.loading = false;
         },
       });
+  }
+
+  private refreshNearbyProperties(): void {
+    const selectedProperty = this.selectedProperty;
+    const userLocation = this.userLocation;
+    const nearby$ = selectedProperty
+      ? this.nearbyPropertiesService.getNearbyPropertiesByPropertyId(
+          selectedProperty.id,
+          this.radiusMeters,
+          this.nearbySortOrder,
+        )
+      : userLocation
+        ? this.nearbyPropertiesService.getNearbyPropertiesByLocation(
+            userLocation,
+            this.radiusMeters,
+            this.nearbySortOrder,
+          )
+        : null;
+
+    if (!nearby$) {
+      this.nearbyProperties = [];
+      return;
+    }
+
+    nearby$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (nearby) => (this.nearbyProperties = nearby),
+      error: (error: unknown) => {
+        this.nearbyProperties = [];
+        this.locationMessage =
+          error instanceof Error ? error.message : 'Les biens à proximité ne sont pas disponibles.';
+      },
+    });
   }
 
   private emptyFilters(): PropertyFilters {

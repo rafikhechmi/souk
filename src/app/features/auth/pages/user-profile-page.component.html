@@ -1,0 +1,81 @@
+<main class="auth-page profile-page">
+  @if (user; as currentUser) {
+    <section class="profile-card">
+      <div class="profile-heading">
+        <a routerLink="/" class="auth-brand" [attr.aria-label]="translate('Retour à Darna')">
+          <span class="auth-brand-mark">⌂</span><span>darna<span class="brand-dot">.</span></span>
+        </a>
+        <span class="profile-account-type">
+          {{
+            translate(
+              currentUser.accountType === 'COMPANY' ? 'Compte professionnel' : 'Compte particulier'
+            )
+          }}
+        </span>
+      </div>
+      <p class="auth-kicker">{{ translate('VOTRE ESPACE') }}</p>
+      <h1>{{ translate('Mon profil') }}</h1>
+      <p class="auth-subtitle">{{ translate('Gérez vos informations de compte Darna.') }}</p>
+
+      @if (saved) {
+        <div class="form-alert success-alert" role="status">
+          {{ translate('Votre profil a été mis à jour.') }}
+        </div>
+      }
+      @if (errorMessage) {
+        <div class="form-alert error-alert" role="alert">{{ translate(errorMessage) }}</div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="saveProfile()" novalidate>
+        @if (currentUser.companyProfile; as company) {
+          <label class="auth-field">
+            <span>{{ translate('Nom de l’agence / société') }}</span>
+            <input formControlName="companyName" />
+          </label>
+          <p class="verification-note">
+            {{ translate('Statut de vérification') }} :
+            <strong>{{
+              company.verificationStatus === 'PENDING'
+                ? translate('En attente')
+                : company.verificationStatus
+            }}</strong>
+          </p>
+        }
+        <div class="auth-grid">
+          <label class="auth-field">
+            <span>{{ translate('Prénom') }}</span>
+            <input formControlName="firstName" autocomplete="given-name" />
+          </label>
+          <label class="auth-field">
+            <span>{{ translate('Nom') }}</span>
+            <input formControlName="lastName" autocomplete="family-name" />
+          </label>
+        </div>
+        @if (currentUser.companyProfile) {
+          <label class="auth-field">
+            <span>{{ translate('Adresse de l’entreprise') }}</span>
+            <input formControlName="address" autocomplete="street-address" />
+          </label>
+        }
+        <label class="auth-field">
+          <span>{{ translate('Adresse e-mail') }}</span>
+          <input type="email" formControlName="email" autocomplete="email" />
+        </label>
+        <label class="auth-field">
+          <span>{{ translate('Téléphone') }}</span>
+          <input type="tel" formControlName="phone" autocomplete="tel" />
+        </label>
+        <button class="auth-submit" type="submit">
+          {{ translate('Enregistrer les modifications') }}
+        </button>
+      </form>
+      <p class="profile-footnote">
+        {{ translate('La session de démonstration n’est pas une authentification de production.') }}
+      </p>
+    </section>
+  } @else {
+    <section class="profile-card">
+      <p>{{ translate('Chargement du profil…') }}</p>
+    </section>
+  }
+</main>

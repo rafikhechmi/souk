@@ -1,22 +1,32 @@
 <main>
   <section class="search-hero">
     <div class="hero-copy">
-      <p class="eyebrow">VOTRE PROCHAIN CHAPITRE COMMENCE ICI</p>
-      <h1>Trouvez votre place<br /><span>en Tunisie.</span></h1>
+      <p class="eyebrow">{{ translate('VOTRE PROCHAIN CHAPITRE COMMENCE ICI') }}</p>
+      <h1>
+        {{ translate('Trouvez votre place') }}<br /><span>{{ translate('en Tunisie.') }}</span>
+      </h1>
       <p class="hero-description">
-        Des appartements en ville aux maisons en bord de mer, trouvez le lieu qui vous ressemble.
+        {{
+          translate(
+            'Des appartements en ville aux maisons en bord de mer, trouvez le lieu qui vous ressemble.'
+          )
+        }}
       </p>
     </div>
 
     <form class="search-panel" (ngSubmit)="search()">
-      <div class="transaction-tabs" role="group" aria-label="Type de transaction">
+      <div
+        class="transaction-tabs"
+        role="group"
+        [attr.aria-label]="translate('Type de transaction')"
+      >
         <button
           type="button"
           [class.active]="filters.transactionType === ''"
           [attr.aria-pressed]="filters.transactionType === ''"
           (click)="selectTransaction('')"
         >
-          Tout
+          {{ translate('Tout') }}
         </button>
         <button
           type="button"
@@ -24,7 +34,7 @@
           [attr.aria-pressed]="filters.transactionType === 'rent'"
           (click)="selectTransaction('rent')"
         >
-          À louer
+          {{ translate('À louer') }}
         </button>
         <button
           type="button"
@@ -32,25 +42,26 @@
           [attr.aria-pressed]="filters.transactionType === 'sale'"
           (click)="selectTransaction('sale')"
         >
-          À vendre
+          {{ translate('À vendre') }}
         </button>
       </div>
 
       @if (locationsError) {
         <p class="location-error" role="alert">
-          Les localisations n’ont pas pu être chargées : {{ locationsError }}
+          {{ translate('Les localisations n’ont pas pu être chargées :') }}
+          {{ translate(locationsError) }}
         </p>
       }
 
       <div class="filter-grid">
         <label class="filter-control location-control">
-          <span>Gouvernorat</span>
+          <span>{{ translate('Gouvernorat') }}</span>
           <select
             name="governorate"
             [(ngModel)]="filters.governorate"
             (ngModelChange)="onGovernorateChange()"
           >
-            <option value="">Toute la Tunisie</option>
+            <option value="">{{ translate('Toute la Tunisie') }}</option>
             @for (location of locations; track location.governorate) {
               <option [value]="location.governorate">{{ location.governorate }}</option>
             }
@@ -58,13 +69,13 @@
         </label>
 
         <label class="filter-control">
-          <span>Délégation</span>
+          <span>{{ translate('Délégation') }}</span>
           <select
             name="delegation"
             [(ngModel)]="filters.delegation"
             [disabled]="!filters.governorate"
           >
-            <option value="">Toutes</option>
+            <option value="">{{ translate('Toutes') }}</option>
             @for (delegation of delegations; track delegation) {
               <option [value]="delegation">{{ delegation }}</option>
             }
@@ -72,45 +83,45 @@
         </label>
 
         <label class="filter-control">
-          <span>Type de bien</span>
+          <span>{{ translate('Type de bien') }}</span>
           <select name="propertyType" [(ngModel)]="filters.propertyType">
-            <option value="">Tous les types</option>
+            <option value="">{{ translate('Tous les types') }}</option>
             @for (type of propertyTypes; track type.value) {
-              <option [value]="type.value">{{ type.label }}</option>
+              <option [value]="type.value">{{ translate(type.label) }}</option>
             }
           </select>
         </label>
 
         <label class="filter-control">
-          <span>Prix minimum <small>(TND)</small></span>
+          <span>{{ translate('Prix minimum') }} <small>(TND)</small></span>
           <input
             name="minPrice"
             type="number"
             min="0"
-            placeholder="Sans minimum"
+            [placeholder]="translate('Sans minimum')"
             [(ngModel)]="filters.minPrice"
           />
         </label>
 
         <label class="filter-control">
-          <span>Prix maximum <small>(TND)</small></span>
+          <span>{{ translate('Prix maximum') }} <small>(TND)</small></span>
           <input
             name="maxPrice"
             type="number"
             min="0"
-            placeholder="Sans maximum"
+            [placeholder]="translate('Sans maximum')"
             [(ngModel)]="filters.maxPrice"
           />
         </label>
 
         <label class="filter-control">
-          <span>Chambres</span>
+          <span>{{ translate('Chambres') }}</span>
           <select name="bedrooms" [(ngModel)]="filters.bedrooms">
-            <option [ngValue]="null">Indifférent</option>
-            <option [ngValue]="1">1 chambre et +</option>
-            <option [ngValue]="2">2 chambres et +</option>
-            <option [ngValue]="3">3 chambres et +</option>
-            <option [ngValue]="4">4 chambres et +</option>
+            <option [ngValue]="null">{{ translate('Indifférent') }}</option>
+            <option [ngValue]="1">1 {{ translate('chambre et +') }}</option>
+            <option [ngValue]="2">2 {{ translate('chambres et +') }}</option>
+            <option [ngValue]="3">3 {{ translate('chambres et +') }}</option>
+            <option [ngValue]="4">4 {{ translate('chambres et +') }}</option>
           </select>
         </label>
       </div>
@@ -119,55 +130,58 @@
         <div class="feature-filters">
           <label
             ><input name="furnished" type="checkbox" [(ngModel)]="filters.furnished" />
-            Meublé</label
+            {{ translate('Meublé') }}</label
           >
           <label
-            ><input name="parking" type="checkbox" [(ngModel)]="filters.parking" /> Parking</label
+            ><input name="parking" type="checkbox" [(ngModel)]="filters.parking" />
+            {{ translate('Parking') }}</label
           >
-          <button type="button" class="reset-button" (click)="resetFilters()">Réinitialiser</button>
+          <button type="button" class="reset-button" (click)="resetFilters()">
+            {{ translate('Réinitialiser') }}
+          </button>
         </div>
         <button type="submit" class="search-button">
           <span aria-hidden="true">⌕</span>
-          Rechercher
+          {{ translate('Rechercher') }}
         </button>
       </div>
     </form>
 
     <div class="trust-row">
-      <span><b>●</b> Annonces vérifiées</span>
-      <span><b>●</b> Partout en Tunisie</span>
-      <span><b>●</b> Contact direct</span>
+      <span><b>●</b> {{ translate('Annonces vérifiées') }}</span>
+      <span><b>●</b> {{ translate('Partout en Tunisie') }}</span>
+      <span><b>●</b> {{ translate('Contact direct') }}</span>
     </div>
   </section>
 
-  <section class="results-section" aria-label="Résultats de recherche">
+  <section class="results-section" [attr.aria-label]="translate('Résultats de recherche')">
     <div class="results-heading">
       <div>
-        <p class="eyebrow">LE BON ENDROIT VOUS ATTEND</p>
-        <h2>Explorez les biens</h2>
+        <p class="eyebrow">{{ translate('LE BON ENDROIT VOUS ATTEND') }}</p>
+        <h2>{{ translate('Explorez les biens') }}</h2>
         <p class="result-count">
           @if (loading) {
-            Recherche des biens…
+            {{ translate('Recherche des biens…') }}
           } @else {
-            {{ properties.length }} bien{{ properties.length === 1 ? '' : 's' }}
+            {{ properties.length }}
+            {{ translate(properties.length === 1 ? 'bien disponible' : 'biens disponibles') }}
             @if (filters.transactionType === 'rent') {
-              à louer
+              {{ translate('à louer') }}
             }
             @if (filters.transactionType === 'sale') {
-              à vendre
+              {{ translate('à vendre') }}
             }
-            disponibles
           }
         </p>
       </div>
-      <div class="view-switch" role="group" aria-label="Choisir la vue">
+      <div class="view-switch" role="group" [attr.aria-label]="translate('Choisir la vue')">
         <button
           type="button"
           [class.active]="view === 'list'"
           [attr.aria-pressed]="view === 'list'"
           (click)="view = 'list'"
         >
-          <span aria-hidden="true">▤</span> Liste
+          <span aria-hidden="true">▤</span> {{ translate('Liste') }}
         </button>
         <button
           type="button"
@@ -175,7 +189,7 @@
           [attr.aria-pressed]="view === 'map'"
           (click)="view = 'map'"
         >
-          <span aria-hidden="true">⌖</span> Carte
+          <span aria-hidden="true">⌖</span> {{ translate('Carte') }}
         </button>
       </div>
     </div>
@@ -183,28 +197,30 @@
     <div class="results-layout" [class.map-only]="view === 'map'">
       <div class="listing-panel" [class.mobile-hidden]="view === 'map'">
         <div class="listing-toolbar">
-          <span>Biens récents</span>
+          <span>{{ translate('Biens récents') }}</span>
           <span class="sort-label">TND <span aria-hidden="true">⌄</span></span>
         </div>
 
         @if (loading) {
           <div class="state-card" role="status">
             <span class="loading-spinner" aria-hidden="true"></span>
-            <p>Nous recherchons les meilleures annonces pour vous…</p>
+            <p>{{ translate('Nous recherchons les meilleures annonces pour vous…') }}</p>
           </div>
         } @else if (errorMessage) {
           <div class="state-card empty-state" role="alert">
-            <h3>La recherche a échoué</h3>
-            <p>{{ errorMessage }}</p>
-            <button type="button" class="secondary-button" (click)="search()">Réessayer</button>
+            <h3>{{ translate('La recherche a échoué') }}</h3>
+            <p>{{ translate(errorMessage) }}</p>
+            <button type="button" class="secondary-button" (click)="search()">
+              {{ translate('Réessayer') }}
+            </button>
           </div>
         } @else if (properties.length === 0) {
           <div class="state-card empty-state">
             <span class="empty-icon" aria-hidden="true">⌕</span>
-            <h3>Aucun bien trouvé</h3>
-            <p>Essayez d’élargir votre recherche ou de modifier vos filtres.</p>
+            <h3>{{ translate('Aucun bien trouvé') }}</h3>
+            <p>{{ translate('Essayez d’élargir votre recherche ou de modifier vos filtres.') }}</p>
             <button type="button" class="secondary-button" (click)="resetFilters()">
-              Effacer les filtres
+              {{ translate('Effacer les filtres') }}
             </button>
           </div>
         } @else {
@@ -220,7 +236,7 @@
                 <div class="property-image-wrap">
                   <img [src]="property.images[0]" [alt]="property.title" loading="lazy" />
                   @if (property.featured) {
-                    <span class="featured-badge">À la une</span>
+                    <span class="featured-badge">{{ translate('À la une') }}</span>
                   }
                   <button
                     class="save-button"
@@ -228,8 +244,8 @@
                     [class.saved]="savedPropertyIds.has(property.id)"
                     [attr.aria-label]="
                       savedPropertyIds.has(property.id)
-                        ? 'Retirer des favoris'
-                        : 'Ajouter aux favoris'
+                        ? translate('Retirer des favoris')
+                        : translate('Ajouter aux favoris')
                     "
                     (click)="toggleSaved(property.id, $event)"
                   >
@@ -239,9 +255,9 @@
                 <div class="property-content">
                   <div class="card-meta">
                     <span class="transaction-badge">{{
-                      property.transactionType === 'rent' ? 'À louer' : 'À vendre'
+                      translate(property.transactionType === 'rent' ? 'À louer' : 'À vendre')
                     }}</span>
-                    <span>{{ typeLabel(property.propertyType) }}</span>
+                    <span>{{ translate(typeLabel(property.propertyType)) }}</span>
                   </div>
                   <h3>{{ property.title }}</h3>
                   <p class="property-location">
@@ -251,10 +267,10 @@
                   <p class="property-description">{{ property.description }}</p>
                   <div class="property-specs">
                     @if (property.bedrooms > 0) {
-                      <span><b>⌂</b> {{ property.bedrooms }} ch.</span>
+                      <span><b>⌂</b> {{ property.bedrooms }} {{ translate('ch.') }}</span>
                     }
                     @if (property.bathrooms > 0) {
-                      <span><b>◌</b> {{ property.bathrooms }} sdb</span>
+                      <span><b>◌</b> {{ property.bathrooms }} {{ translate('sdb') }}</span>
                     }
                     <span><b>▱</b> {{ property.surface }} m²</span>
                   </div>
@@ -269,7 +285,7 @@
                       [routerLink]="['/properties', property.id]"
                       (click)="$event.stopPropagation()"
                     >
-                      Voir le bien <span aria-hidden="true">→</span>
+                      {{ translate('Voir le bien') }} <span aria-hidden="true">→</span>
                     </a>
                   </div>
                 </div>
@@ -282,13 +298,140 @@
       <div class="map-panel" [class.mobile-visible]="view === 'map'">
         <app-property-map
           [properties]="properties"
+          [language]="languageService.language"
           [activePropertyId]="activePropertyId"
           [selectedPropertyId]="selectedPropertyId"
+          [selectedProperty]="selectedProperty"
+          [nearbyProperties]="nearbyProperties"
+          [radiusMeters]="radiusMeters"
+          [userLocation]="userLocation"
           (propertySelected)="onPropertySelected($event)"
           (mapBoundsChanged)="onMapBoundsChanged($event)"
         />
+        @if (selectedProperty || userLocation) {
+          <aside class="nearby-panel" [attr.aria-label]="translate('Biens à proximité')">
+            <div class="nearby-panel-heading">
+              <div>
+                <p class="nearby-eyebrow">{{ translate('EXPLORER AUTOUR DE') }}</p>
+                <h3>
+                  {{ selectedProperty ? selectedProperty.delegation : translate('Ma position') }}
+                </h3>
+                @if (selectedProperty) {
+                  <p class="selected-property-summary">
+                    {{ selectedProperty.title }} · {{ formatPrice(selectedProperty.price) }} TND
+                    @if (selectedProperty.transactionType === 'rent') {
+                      / mois
+                    }
+                  </p>
+                }
+              </div>
+              <button
+                type="button"
+                class="nearby-close"
+                [attr.aria-label]="translate('Fermer les biens à proximité')"
+                (click)="
+                  selectedProperty = null;
+                  selectedPropertyId = null;
+                  userLocation = null;
+                  nearbyProperties = []
+                "
+              >
+                ×
+              </button>
+            </div>
+            <div class="nearby-controls">
+              <label>
+                <span>{{ translate('Rayon') }}</span>
+                <select [(ngModel)]="radiusMeters" (ngModelChange)="onRadiusChange()">
+                  @for (radius of proximityRadii; track radius.meters) {
+                    <option [ngValue]="radius.meters">{{ radius.label }}</option>
+                  }
+                </select>
+              </label>
+              <label>
+                <span>{{ translate('Trier par') }}</span>
+                <select [ngModel]="nearbySortOrder" (ngModelChange)="onNearbySortChange($event)">
+                  <option value="nearest">{{ translate('Plus proche') }}</option>
+                  <option value="price-ascending">{{ translate('Prix croissant') }}</option>
+                  <option value="price-descending">{{ translate('Prix décroissant') }}</option>
+                </select>
+              </label>
+            </div>
+            <p class="nearby-distance-note">
+              {{ translate('Distances géographiques approximatives, pas des trajets.') }}
+            </p>
+            <div class="nearby-list">
+              @if (nearbyProperties.length === 0) {
+                <div class="nearby-empty">
+                  <span aria-hidden="true">⌖</span>
+                  <strong>{{ translate('Aucun bien dans ce rayon') }}</strong>
+                  <small>{{
+                    translate('Augmentez le rayon pour découvrir d’autres biens.')
+                  }}</small>
+                </div>
+              } @else {
+                @for (item of nearbyProperties; track item.property.id) {
+                  <div
+                    class="nearby-item"
+                    [class.is-selected]="selectedPropertyId === item.property.id"
+                  >
+                    <button
+                      type="button"
+                      class="nearby-item-main"
+                      (click)="selectNearbyProperty(item)"
+                    >
+                      <img
+                        [src]="item.property.images[0]"
+                        [alt]="item.property.title"
+                        loading="lazy"
+                      />
+                      <span class="nearby-item-copy">
+                        <strong>{{ item.property.title }}</strong>
+                        <small
+                          >{{ translate(typeLabel(item.property.propertyType)) }} ·
+                          {{ item.property.delegation }}</small
+                        >
+                        <b
+                          >{{ formatPrice(item.property.price) }} TND
+                          @if (item.property.transactionType === 'rent') {
+                            <small>/ mois</small>
+                          }
+                        </b>
+                      </span>
+                      <span class="nearby-distance">{{ formatDistance(item.distanceMeters) }}</span>
+                    </button>
+                    <a
+                      class="nearby-details-link"
+                      [routerLink]="['/properties', item.property.id]"
+                      >{{ translate('Voir le bien →') }}</a
+                    >
+                  </div>
+                }
+              }
+            </div>
+            @if (locationMessage) {
+              <p class="nearby-error" role="status">{{ translate(locationMessage) }}</p>
+            }
+          </aside>
+        } @else {
+          <div class="locate-control">
+            <button
+              type="button"
+              class="locate-me-button"
+              (click)="locateMe()"
+              [disabled]="locating"
+            >
+              <span aria-hidden="true">◎</span>
+              {{ translate(locating ? 'Localisation…' : 'Autour de moi') }}
+            </button>
+            @if (locationMessage) {
+              <p class="locate-error" role="status">{{ translate(locationMessage) }}</p>
+            }
+          </div>
+        }
         <div class="map-caption">
-          <span class="map-dot"></span> {{ properties.length }} biens sur la carte
+          <span class="map-dot"></span> {{ properties.length }}
+          {{ translate('biens sur la carte') }}
         </div>
       </div>
     </div>

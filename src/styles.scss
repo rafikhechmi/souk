@@ -64,6 +64,15 @@ select {
   transform: scale(1.09);
 }
 
+.price-marker.is-nearby {
+  color: #fff;
+  background: #0c817a;
+}
+
+.price-marker.is-nearby::after {
+  background: #0c817a;
+}
+
 .price-marker.is-active::after {
   background: #55d0bd;
 }
@@ -95,6 +104,11 @@ select {
   color: #0b8179;
   font-weight: 700;
   text-decoration: none;
+}
+
+.map-popup-content .approximate-distance {
+  color: #51716e;
+  font-size: 10px;
 }
 
 .marker-cluster-small,
