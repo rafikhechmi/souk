@@ -1,18 +1,43 @@
 @if (property$ | async; as property) {
   <main class="detail-page">
-    <a class="back-link" routerLink="/">← Retour aux annonces</a>
-    <div class="detail-heading">
-      <div>
-        <p class="eyebrow">{{ property.delegation }}, {{ property.governorate }}</p>
+    <nav class="breadcrumbs" aria-label="Fil d’Ariane">
+      <a routerLink="/">Annonces</a><span aria-hidden="true">/</span>
+      <span>{{ property.governorate }}</span><span aria-hidden="true">/</span>
+      <span>{{ property.delegation }}</span>
+    </nav>
+
+    <header class="detail-heading">
+      <div class="heading-copy">
+        <div class="eyebrow-row">
+          <p class="eyebrow">{{ property.delegation }}, {{ property.governorate }}</p>
+          <span class="listing-status">{{ property.transactionType === 'rent' ? 'À louer' : 'À vendre' }}</span>
+        </div>
         <h1>{{ property.title }}</h1>
-        <p class="address">{{ property.address }}</p>
+        <p class="address"><span aria-hidden="true">⌖</span> {{ property.address }}</p>
       </div>
-      <p class="detail-price">
+      <p class="detail-price" aria-label="Prix">
         <strong>{{ property.price | number }} TND</strong>
         @if (property.transactionType === 'rent') {
-          <span>/ mois</span>
+          <span>par mois</span>
         }
       </p>
+    </header>
+
+    <div class="listing-highlights" aria-label="Caractéristiques principales">
+      @if (property.bedrooms > 0) {
+        <span><b>{{ property.bedrooms }}</b> chambres</span>
+      }
+      @if (property.bathrooms > 0) {
+        <span>
+          <b>{{ property.bathrooms }}</b>
+          {{ property.bathrooms === 1 ? 'salle de bain' : 'salles de bain' }}
+        </span>
+      }
+      <span><b>{{ property.surface }}</b> m²</span>
+      <span>{{ propertyTypeLabel(property.propertyType) }}</span>
+      @if (property.furnished) {
+        <span>Meublé</span>
+      }
     </div>
 
     <div class="photo-grid">
@@ -23,60 +48,66 @@
           [class.primary-photo]="first"
         />
       }
+      @if (!property.images.length) {
+        <div class="photo-placeholder">Photos non disponibles</div>
+      }
     </div>
 
     <div class="detail-columns">
-      <section class="description-panel">
-        <div class="detail-tags">
-          <span>{{ property.transactionType === 'rent' ? 'À louer' : 'À vendre' }}</span>
-          <span>{{ propertyTypeLabel(property.propertyType) }}</span>
-          @if (property.furnished) {
-            <span>Meublé</span>
-          }
-        </div>
+      <div class="listing-content">
         <h2>À propos de ce bien</h2>
-        <p>{{ property.description }}</p>
-        <div class="detail-specs">
-          @if (property.bedrooms > 0) {
-            <span
-              ><b>{{ property.bedrooms }}</b> chambres</span
-            >
-          }
-          @if (property.bathrooms > 0) {
-            <span
-              ><b>{{ property.bathrooms }}</b>
-              {{ property.bathrooms === 1 ? 'salle de bain' : 'salles de bain' }}</span
-            >
-          }
-          <span
-            ><b>{{ property.surface }}</b> m² habitables</span
-          >
-          <span
-            ><b>{{ property.parking ? 'Oui' : 'Non' }}</b> parking</span
-          >
-        </div>
-        <h2>Emplacement</h2>
-        <p>{{ property.address }}, {{ property.delegation }}, {{ property.governorate }}</p>
-        <p class="coordinates">Coordonnées : {{ property.latitude }}, {{ property.longitude }}</p>
-      </section>
+        <p class="description-copy">{{ property.description }}</p>
 
-      <aside class="contact-card">
-        <p class="contact-label">PROPOSÉ PAR</p>
+        <section class="property-features" aria-labelledby="features-title">
+          <h2 id="features-title">Caractéristiques</h2>
+          <div class="detail-specs">
+            @if (property.bedrooms > 0) {
+              <span><b>{{ property.bedrooms }}</b> chambres</span>
+            }
+            @if (property.bathrooms > 0) {
+              <span>
+                <b>{{ property.bathrooms }}</b>
+                {{ property.bathrooms === 1 ? 'salle de bain' : 'salles de bain' }}
+              </span>
+            }
+            <span><b>{{ property.surface }}</b> m² habitables</span>
+            <span><b>{{ property.parking ? 'Oui' : 'Non' }}</b> parking</span>
+            <span><b>{{ property.furnished ? 'Oui' : 'Non' }}</b> meublé</span>
+          </div>
+        </section>
+
+        <section class="location-summary">
+          <div>
+            <h2>Emplacement</h2>
+            <p>{{ property.address }}, {{ property.delegation }}, {{ property.governorate }}</p>
+          </div>
+          <a href="#property-map">Voir la carte</a>
+        </section>
+      </div>
+
+      <aside class="contact-card" aria-label="Contacter l’annonceur">
+        <div class="contact-price">
+          <strong>{{ property.price | number }} TND</strong>
+          @if (property.transactionType === 'rent') {
+            <span>/ mois</span>
+          }
+        </div>
+        <p class="contact-label">ANNONCEUR</p>
         <h2>{{ property.ownerName }}</h2>
-        <p>Contact direct avec le propriétaire</p>
-        <a class="contact-button" [href]="'tel:' + property.ownerPhone"
-          >Appeler {{ property.ownerPhone }}</a
-        >
+        <p class="contact-description">Contactez directement l’annonceur pour organiser une visite.</p>
+        <a class="contact-button" [href]="'tel:' + property.ownerPhone">Appeler l’annonceur</a>
         <a
           class="message-button"
           [href]="'https://wa.me/' + property.ownerPhone.replace('+', '').replaceAll(' ', '')"
           target="_blank"
           rel="noopener noreferrer"
-          >Contacter sur WhatsApp</a
+          >Écrire sur WhatsApp</a
         >
         <small>Annonce publiée le {{ property.createdAt }}</small>
       </aside>
     </div>
+    <app-nearby-places [center]="property" />
+    <app-property-discussion [propertyId]="property.id" [ownerId]="property.ownerId" />
   </main>
 } @else {
   <main class="not-found">

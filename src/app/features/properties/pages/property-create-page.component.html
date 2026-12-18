@@ -1,0 +1,246 @@
+<main class="workspace create-page">
+  <header class="create-heading">
+    <a class="back-link" routerLink="/my-properties">← Mes annonces</a>
+    <p class="eyebrow">PUBLICATION DARNA</p>
+    <h1>{{ editing ? 'Modifier mon annonce' : 'Déposer une annonce' }}</h1>
+    <p class="heading-copy">
+      Présentez votre bien en quelques étapes et trouvez rapidement des personnes intéressées.
+    </p>
+    <div class="publisher-badge">
+      <span aria-hidden="true">{{ publisherType === 'Agence' ? '▦' : '⌂' }}</span>
+      <span>Publication au nom de <strong>{{ publisherType }} · {{ publisherName }}</strong></span>
+    </div>
+  </header>
+
+  <nav class="create-stepper" aria-label="Étapes de publication">
+    @for (
+      label of [
+        'Transaction',
+        'Bien',
+        'Description',
+        'Emplacement',
+        'Caractéristiques',
+        'Photos',
+        'Contact',
+        'Aperçu'
+      ];
+      track label;
+      let index = $index
+    ) {
+      <div
+        class="step-item"
+        [class.current]="step === index + 1"
+        [class.done]="step > index + 1"
+        [attr.aria-current]="step === index + 1 ? 'step' : null"
+      >
+        <span class="step-number">{{ step > index + 1 ? '✓' : index + 1 }}</span>
+        <span class="step-label">{{ label }}</span>
+      </div>
+    }
+  </nav>
+  <div
+    class="step-progress"
+    role="progressbar"
+    [attr.aria-valuenow]="step"
+    aria-valuemin="1"
+    aria-valuemax="8"
+    [attr.aria-label]="'Étape ' + step + ' sur 8'"
+  >
+    <span [style.width.%]="step / 8 * 100"></span>
+  </div>
+
+  <div class="create-layout">
+    <form class="create-form" [formGroup]="form" (ngSubmit)="step === 8 && save(false)">
+      @if (step === 1) {
+        <section class="form-card">
+          <div class="section-heading">
+            <span class="section-index">01</span>
+            <div>
+              <h2>Que souhaitez-vous faire ?</h2>
+              <p>Choisissez le type d’annonce que vous voulez publier.</p>
+            </div>
+          </div>
+          <div class="choice-grid">
+            <label class="choice-card" [class.selected]="form.controls.transactionType.value === 'rent'">
+              <input type="radio" formControlName="transactionType" value="rent">
+              <span class="choice-icon" aria-hidden="true">⌂</span>
+              <span><strong>Louer</strong><small>Proposer votre bien à la location</small></span>
+              <span class="choice-check" aria-hidden="true">✓</span>
+            </label>
+            <label class="choice-card" [class.selected]="form.controls.transactionType.value === 'sale'">
+              <input type="radio" formControlName="transactionType" value="sale">
+              <span class="choice-icon" aria-hidden="true">↗</span>
+              <span><strong>Vendre</strong><small>Mettre votre bien en vente</small></span>
+              <span class="choice-check" aria-hidden="true">✓</span>
+            </label>
+          </div>
+        </section>
+      }
+
+      @if (step === 2) {
+        <section class="form-card">
+          <div class="section-heading">
+            <span class="section-index">02</span>
+            <div><h2>Quel type de bien proposez-vous ?</h2><p>Sélectionnez la catégorie qui correspond le mieux.</p></div>
+          </div>
+          <div class="type-grid">
+            @for (type of types; track type.value) {
+              <label class="type-card" [class.selected]="form.controls.propertyType.value === type.value">
+                <input type="radio" formControlName="propertyType" [value]="type.value">
+                <span class="type-icon" aria-hidden="true">{{ type.value === 'land' ? '▱' : type.value === 'commercial' ? '▦' : '⌂' }}</span>
+                <span>{{ type.label }}</span>
+              </label>
+            }
+          </div>
+        </section>
+      }
+
+      @if (step === 3) {
+        <section class="form-card">
+          <div class="section-heading">
+            <span class="section-index">03</span>
+            <div><h2>Présentez votre bien</h2><p>Un titre clair et une bonne description aident les visiteurs à se projeter.</p></div>
+          </div>
+          <label>Titre de l’annonce
+            <input formControlName="title" placeholder="Ex. Appartement lumineux avec terrasse à La Marsa">
+            <small>Minimum 8 caractères.</small>
+          </label>
+          <label>Description
+            <textarea formControlName="description" rows="6" placeholder="Décrivez les atouts du bien, son état et ce qui le rend unique…"></textarea>
+            <small>Minimum 30 caractères. Évitez d’inclure des informations personnelles.</small>
+          </label>
+        </section>
+      }
+
+      @if (step === 4) {
+        <section class="form-card">
+          <div class="section-heading">
+            <span class="section-index">04</span>
+            <div><h2>Où se trouve votre bien ?</h2><p>Indiquez la région puis placez le repère sur la carte.</p></div>
+          </div>
+          <div class="form-grid">
+            <label>Gouvernorat
+              <select formControlName="governorate">
+                @for (gov of governorates; track gov) { <option [value]="gov">{{ gov }}</option> }
+              </select>
+            </label>
+            <label>Délégation<input formControlName="delegation" placeholder="Ex. La Marsa"></label>
+            <label class="wide">Adresse<input formControlName="address" placeholder="Rue, quartier ou repère à proximité"></label>
+          </div>
+          <div class="map-instructions"><span aria-hidden="true">⌖</span> Cliquez sur la carte ou déplacez le repère pour préciser l’emplacement.</div>
+          <div #mapElement class="location-map" aria-label="Carte pour sélectionner l’emplacement"></div>
+          @if (mapError) { <p class="error" role="status">{{ mapError }}</p> }
+          <p class="map-coordinates">Coordonnées : {{ form.controls.latitude.value }}, {{ form.controls.longitude.value }}</p>
+        </section>
+      }
+
+      @if (step === 5) {
+        <section class="form-card">
+          <div class="section-heading">
+            <span class="section-index">05</span>
+            <div><h2>Prix et caractéristiques</h2><p>Ajoutez les informations pratiques que les visiteurs recherchent.</p></div>
+          </div>
+          <div class="form-grid">
+            <label>Prix (TND)<input type="number" min="1" formControlName="price" placeholder="Ex. 1200"></label>
+            <label>Surface (m²)<input type="number" min="1" formControlName="surface" placeholder="Ex. 95"></label>
+            <label>Chambres<input type="number" min="0" formControlName="bedrooms"></label>
+            <label>Salles de bain<input type="number" min="0" formControlName="bathrooms"></label>
+          </div>
+          <div class="amenity-options">
+            <label class="amenity-option"><input type="checkbox" formControlName="furnished"><span>Meublé</span></label>
+            <label class="amenity-option"><input type="checkbox" formControlName="parking"><span>Parking disponible</span></label>
+          </div>
+        </section>
+      }
+
+      @if (step === 6) {
+        <section class="form-card">
+          <div class="section-heading">
+            <span class="section-index">06</span>
+            <div><h2>Ajoutez des photos</h2><p>Les annonces avec de belles photos attirent plus de visiteurs.</p></div>
+          </div>
+          <label class="upload-area">
+            <span class="upload-icon" aria-hidden="true">↑</span>
+            <strong>Choisir des photos</strong>
+            <span>Jusqu’à 8 images · 500 Ko maximum par image</span>
+            <input type="file" accept="image/*" multiple (change)="handleImages($event)">
+          </label>
+          <div class="image-previews">
+            @for (image of imageData; track $index) {
+              <div class="image-preview">
+                <img [src]="image" alt="Aperçu photo du bien">
+                <button type="button" class="remove-image" (click)="removeImage($index)" [attr.aria-label]="'Supprimer la photo ' + ($index + 1)">×</button>
+                @if ($index === 0) { <span class="cover-label">Photo de couverture</span> }
+              </div>
+            }
+          </div>
+        </section>
+      }
+
+      @if (step === 7) {
+        <section class="form-card">
+          <div class="section-heading">
+            <span class="section-index">07</span>
+            <div><h2>Comment vous contacter ?</h2><p>Les personnes intéressées pourront vous joindre directement.</p></div>
+          </div>
+          <label>Téléphone
+            <input type="tel" formControlName="phone" placeholder="+216 20 123 456">
+            <small>Numéro tunisien au format +216 suivi de 8 chiffres.</small>
+          </label>
+          <div class="privacy-note"><span aria-hidden="true">✓</span> Vos coordonnées ne sont partagées qu’avec les personnes qui consultent votre annonce.</div>
+        </section>
+      }
+
+      @if (step === 8) {
+        <section class="form-card preview">
+          <div class="section-heading">
+            <span class="section-index">08</span>
+            <div><h2>Vérifiez votre annonce</h2><p>Voici un aperçu avant sa publication.</p></div>
+          </div>
+          <article class="listing-preview">
+            <img [src]="imageData[0] || 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=960&q=80'" alt="Photo du bien">
+            <div class="preview-content">
+              <span class="preview-tag">{{ form.controls.transactionType.value === 'rent' ? 'À louer' : 'À vendre' }} · {{ form.controls.propertyType.value }}</span>
+              <h3>{{ form.controls.title.value || 'Titre de votre annonce' }}</h3>
+              <p>{{ form.controls.delegation.value }}, {{ form.controls.governorate.value }} · {{ form.controls.surface.value }} m²</p>
+              <strong>{{ form.controls.price.value | number }} TND @if (form.controls.transactionType.value === 'rent') { <small>/ mois</small> }</strong>
+              <p>{{ form.controls.description.value }}</p>
+            </div>
+          </article>
+          <div class="privacy-note"><span aria-hidden="true">✓</span> La publication sera soumise à validation et restera en attente.</div>
+        </section>
+      }
+
+      @if (errorMessage) { <p class="error" role="alert">{{ errorMessage }}</p> }
+
+      <div class="form-actions">
+        @if (step > 1) { <button type="button" class="secondary" (click)="previous()">← Précédent</button> }
+        <span class="action-spacer"></span>
+        @if (step < 8) {
+          <button type="button" class="draft-button" (click)="save(true)">Enregistrer le brouillon</button>
+          <button type="button" class="continue-button" (click)="next()">Continuer <span aria-hidden="true">→</span></button>
+        } @else {
+          <button type="button" class="draft-button" (click)="save(true)">Enregistrer le brouillon</button>
+          <button type="submit" class="continue-button">Publier mon annonce <span aria-hidden="true">→</span></button>
+        }
+      </div>
+    </form>
+
+    <aside class="create-aside">
+      <div class="aside-card">
+        <span class="aside-icon" aria-hidden="true">✦</span>
+        <h2>Une annonce qui se démarque</h2>
+        <p>Une description précise, un prix juste et des photos lumineuses aident votre bien à sortir du lot.</p>
+        <ul>
+          <li><span>✓</span> Décrivez les points forts</li>
+          <li><span>✓</span> Ajoutez plusieurs photos</li>
+          <li><span>✓</span> Vérifiez vos coordonnées</li>
+        </ul>
+      </div>
+      <div class="aside-help">
+        <span aria-hidden="true">?</span>
+        <div><strong>Besoin d’aide ?</strong><p>Vous pouvez enregistrer votre annonce et la reprendre plus tard.</p></div>
+      </div>
+    </aside>
+  </div>
+</main>

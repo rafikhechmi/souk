@@ -3,18 +3,14 @@
     <div class="hero-copy">
       <p class="eyebrow">{{ translate('VOTRE PROCHAIN CHAPITRE COMMENCE ICI') }}</p>
       <h1>
-        {{ translate('Trouvez votre place') }}<br /><span>{{ translate('en Tunisie.') }}</span>
+        {{ translate('Trouvez votre prochain chez-vous en Tunisie') }}
       </h1>
       <p class="hero-description">
-        {{
-          translate(
-            'Des appartements en ville aux maisons en bord de mer, trouvez le lieu qui vous ressemble.'
-          )
-        }}
+        {{ translate('Explorez des milliers de biens immobiliers et trouvez celui qui vous correspond.') }}
       </p>
     </div>
 
-    <form class="search-panel" (ngSubmit)="search()">
+    <form id="search-filters" class="search-panel" (ngSubmit)="search()">
       <div
         class="transaction-tabs"
         role="group"
@@ -70,16 +66,20 @@
 
         <label class="filter-control">
           <span>{{ translate('Délégation') }}</span>
-          <select
+          <input
             name="delegation"
+            type="text"
             [(ngModel)]="filters.delegation"
+            [attr.list]="filters.governorate ? 'delegation-options' : null"
+            [placeholder]="translate(filters.governorate ? 'Ex. Mourouj' : 'Choisir un gouvernorat')"
             [disabled]="!filters.governorate"
+            autocomplete="off"
           >
-            <option value="">{{ translate('Toutes') }}</option>
+          <datalist id="delegation-options">
             @for (delegation of delegations; track delegation) {
-              <option [value]="delegation">{{ delegation }}</option>
+              <option [value]="delegation"></option>
             }
-          </select>
+          </datalist>
         </label>
 
         <label class="filter-control">
@@ -306,8 +306,14 @@
           [radiusMeters]="radiusMeters"
           [userLocation]="userLocation"
           (propertySelected)="onPropertySelected($event)"
+          (filterByProperty)="filterByProperty($event)"
           (mapBoundsChanged)="onMapBoundsChanged($event)"
         />
+        <div class="map-actions">
+          <button type="button" class="map-filter-button" (click)="openFilters()">
+            <span aria-hidden="true">☷</span> {{ translate('Modifier les filtres') }}
+          </button>
+        </div>
         @if (selectedProperty || userLocation) {
           <aside class="nearby-panel" [attr.aria-label]="translate('Biens à proximité')">
             <div class="nearby-panel-heading">
@@ -436,4 +442,15 @@
       </div>
     </div>
   </section>
+
+  <section class="discovery-section featured-section"><header class="discovery-heading"><p class="eyebrow">{{ translate('SÉLECTION DARNA') }}</p><h2>{{ translate('Biens à la une') }}</h2><p>{{ translate('Une sélection de biens remarqués dans plusieurs régions.') }}</p></header><div class="featured-grid">@for (property of featuredProperties.slice(0, 4); track property.id) { <article class="featured-property"><a [routerLink]="['/properties', property.id]"><img [src]="property.images[0]" [alt]="property.title" loading="lazy"></a><div><span>{{ property.transactionType === 'rent' ? translate('À louer') : translate('À vendre') }} · {{ translate(typeLabel(property.propertyType)) }}</span><h3><a [routerLink]="['/properties', property.id]">{{ property.title }}</a></h3><p>{{ property.delegation }}, {{ property.governorate }} · {{ property.bedrooms }} {{ translate('ch.') }} · {{ property.surface }} m²</p><strong>{{ formatPrice(property.price) }} TND @if (property.transactionType === 'rent') { / mois }</strong></div></article> }</div></section>
+  <section class="discovery-section">
+    <header class="discovery-heading"><p class="eyebrow">DARNA EN TUNISIE</p><h2>{{ translate('Explorez par gouvernorat') }}</h2><p>{{ translate('Des quartiers de la capitale aux villes côtières.') }}</p></header>
+    <div class="governorate-grid">@for (governorate of featuredGovernorates; track governorate.name) { <button type="button" class="governorate-card" (click)="browseGovernorate(governorate.name)" [style.background-image]="'linear-gradient(0deg, #102f44d9, transparent 80%), url(' + governorate.image + ')'"><strong>{{ governorate.name }}</strong><small>{{ governorateCount(governorate.name) }} {{ translate('délégations couvertes') }}</small></button> }</div>
+  </section>
+  <section class="discovery-section category-section"><header class="discovery-heading"><p class="eyebrow">{{ translate('TROUVEZ VOTRE STYLE') }}</p><h2>{{ translate('Explorez par catégorie') }}</h2></header><div class="category-grid">@for (type of propertyTypes; track type.value) { <button type="button" (click)="browseType(type.value)"><span aria-hidden="true">{{ type.value === 'villa' ? '⌂' : type.value === 'land' ? '▱' : type.value === 'commercial' ? '▦' : '⌂' }}</span>{{ translate(type.label) }}<small>{{ translate('Découvrir les annonces') }} →</small></button> }</div></section>
+  <section class="discovery-section agencies-section"><header class="discovery-heading"><p class="eyebrow">{{ translate('NOS PARTENAIRES') }}</p><h2>{{ translate('Agences immobilières') }}</h2></header><div class="agency-teasers">@for (agency of featuredAgencies; track agency.id) { <a [routerLink]="['/agencies', agency.id]"><img [src]="agency.image" [alt]="'Logo ' + agency.name"><span><strong>{{ agency.name }} @if (agency.verified) { <em>✓ {{ translate('Vérifiée') }}</em> }</strong><small>{{ agency.location }} · {{ agency.listings }} {{ translate('annonces') }}</small><small>{{ translate('Aucune note publiée') }}</small></span></a> }</div></section>
+  <section class="discovery-section how-section"><header class="discovery-heading"><p class="eyebrow">{{ translate('SIMPLE ET TRANSPARENT') }}</p><h2>{{ translate('Comment fonctionne Darna ?') }}</h2></header><div class="how-grid"><article><b>01</b><h3>{{ translate('Recherchez un bien') }}</h3><p>{{ translate('Filtrez par ville, budget et type de logement.') }}</p></article><article><b>02</b><h3>{{ translate('Comparez les emplacements') }}</h3><p>{{ translate('Explorez les quartiers et les lieux à proximité.') }}</p></article><article><b>03</b><h3>{{ translate('Contactez directement') }}</h3><p>{{ translate('Échangez avec les annonceurs et les agences.') }}</p></article><article><b>04</b><h3>{{ translate('Trouvez votre chez-vous') }}</h3><p>{{ translate('Avancez à votre rythme, avec les informations utiles.') }}</p></article></div></section>
+  <section class="cta-section"><h2>{{ translate('Vous souhaitez louer ou vendre votre bien ?') }}</h2><p>{{ translate('Publiez votre annonce et présentez votre bien aux personnes qui le recherchent.') }}</p><a routerLink="/properties/create">{{ translate('Déposer une annonce') }} →</a></section>
+  <section class="trust-section"><h2>{{ translate('La confiance au cœur de Darna') }}</h2><p>{{ translate('Repérez les profils d’agences, consultez les informations des annonces et contactez directement les annonceurs. Les avis concernent uniquement les agences et ne garantissent pas une transaction.') }}</p></section>
 </main>

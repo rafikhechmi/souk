@@ -1,6 +1,7 @@
 export type TransactionType = 'rent' | 'sale';
 
 export type PropertyType = 'apartment' | 'house' | 'villa' | 'studio' | 'land' | 'commercial';
+export type PropertyStatus = 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'REJECTED' | 'RENTED' | 'SOLD';
 
 export interface Property {
   id: string;
@@ -25,6 +26,9 @@ export interface Property {
   ownerPhone: string;
   createdAt: string;
   featured: boolean;
+  ownerId?: string;
+  status?: PropertyStatus;
+  views?: number;
 }
 
 export interface PropertyFilters {

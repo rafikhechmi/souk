@@ -1,5 +1,6 @@
 :host {
   display: block;
+  position: relative;
   height: 100%;
   min-height: 360px;
 }
@@ -9,4 +10,21 @@
   height: 100%;
   min-height: inherit;
   background: #e8eef0;
+}
+
+.map-error {
+  position: absolute;
+  z-index: 1;
+  top: 50%;
+  left: 50%;
+  width: min(420px, calc(100% - 32px));
+  padding: 16px 18px;
+  transform: translate(-50%, -50%);
+  border: 1px solid #f0d7d9;
+  border-radius: 9px;
+  color: #963b46;
+  background: #fff;
+  box-shadow: 0 5px 18px rgba(20, 43, 64, 0.12);
+  font-size: 12px;
+  line-height: 1.6;
 }

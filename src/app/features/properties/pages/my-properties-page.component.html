@@ -1,0 +1,9 @@
+<main class="workspace">
+  <header class="page-heading"><div><p class="eyebrow">VOTRE ESPACE</p><h1>Mes annonces</h1><p>Gérez vos biens publiés sur Darna.</p></div><a class="primary-link" routerLink="/properties/create">＋ Déposer une annonce</a></header>
+  <label class="status-filter">Filtrer par statut <select [(ngModel)]="filter">@for (status of statuses; track status.value) { <option [ngValue]="status.value">{{ status.label }}</option> }</select></label>
+  @if (errorMessage) { <p class="error" role="alert">{{ errorMessage }}</p> }
+  @if (filtered.length === 0) { <section class="empty-box"><h2>Aucune annonce à afficher</h2><p>Créez votre première annonce immobilière.</p><a routerLink="/properties/create">Déposer une annonce</a></section> }
+  <div class="owned-list">@for (property of filtered; track property.id) {
+    <article class="owned-card"><img [src]="property.images[0]" [alt]="property.title"><div class="owned-content"><span class="status">{{ label(property.status) }}</span><h2>{{ property.title }}</h2><p>{{ property.delegation }}, {{ property.governorate }} · {{ property.createdAt }}</p><strong>{{ property.price | number }} TND @if (property.transactionType === 'rent') { / mois }</strong><p>Vues : {{ property.views ?? 0 }}</p><div class="owned-actions"><a [routerLink]="['/properties/create']" [queryParams]="{id: property.id}">Modifier</a><a [routerLink]="['/properties', property.id]">Aperçu</a><button type="button" (click)="toggle(property)">{{ property.status === 'PUBLISHED' ? 'Désactiver' : 'Activer' }}</button><button type="button" class="danger" (click)="delete(property)">Supprimer</button></div></div></article>
+  }</div>
+</main>

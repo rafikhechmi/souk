@@ -38,6 +38,19 @@ describe('PropertyService', () => {
     expect(firstId).toBe('dar-001');
   });
 
+  it('matches typed governorate and partial delegation names', () => {
+    let resultIds: string[] = [];
+
+    service
+      .searchProperties({ ...filters, governorate: 'ben arous', delegation: 'Morn' })
+      .subscribe((result) => {
+        resultIds = result.properties.map((property) => property.id);
+      });
+
+    expect(resultIds).toContain('dar-007');
+    expect(resultIds).not.toContain('dar-006');
+  });
+
   it('returns only properties inside the requested map bounds', () => {
     let resultIds: string[] = [];
 

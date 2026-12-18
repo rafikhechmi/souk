@@ -4,11 +4,13 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { map, switchMap } from 'rxjs';
 import { PropertyType } from '../../../core/models/property.model';
 import { PropertyService } from '../services/property.service';
+import { NearbyPlacesComponent } from '../../map/components/nearby-places.component';
+import { PropertyDiscussionComponent } from '../components/property-discussion.component';
 
 @Component({
   selector: 'app-property-detail-page',
   standalone: true,
-  imports: [AsyncPipe, DecimalPipe, RouterLink],
+  imports: [AsyncPipe, DecimalPipe, RouterLink, NearbyPlacesComponent, PropertyDiscussionComponent],
   templateUrl: './property-detail-page.component.html',
   styleUrl: './property-detail-page.component.scss',
 })

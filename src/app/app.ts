@@ -14,6 +14,8 @@ import { AppLanguage, LanguageService } from './core/services/language.service';
 export class App {
   readonly authService = inject(AuthService);
   readonly languageService = inject(LanguageService);
+  readonly currentYear = new Date().getFullYear();
+  menuOpen = false;
 
   changeLanguage(language: AppLanguage): void {
     this.languageService.setLanguage(language);

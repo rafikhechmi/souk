@@ -10,14 +10,6 @@ export const routes: Routes = [
     title: 'Darna | Trouvez votre bien en Tunisie',
   },
   {
-    path: 'properties/:id',
-    loadComponent: () =>
-      import('./features/properties/pages/property-detail-page.component').then(
-        (module) => module.PropertyDetailPageComponent,
-      ),
-    title: 'Darna | Détail du bien',
-  },
-  {
     path: 'login',
     canActivate: [guestGuard],
     loadComponent: () =>
@@ -52,6 +44,96 @@ export const routes: Routes = [
         (module) => module.UserProfilePageComponent,
       ),
     title: 'Mon profil | Darna',
+  },
+  {
+    path: 'properties/create',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/properties/pages/property-create-page.component').then(
+        (module) => module.PropertyCreatePageComponent,
+      ),
+    title: 'Déposer une annonce | Darna',
+  },
+  {
+    path: 'properties/:id',
+    loadComponent: () =>
+      import('./features/properties/pages/property-detail-page.component').then(
+        (module) => module.PropertyDetailPageComponent,
+      ),
+    title: 'Darna | Détail du bien',
+  },
+  {
+    path: 'my-properties',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/properties/pages/my-properties-page.component').then(
+        (module) => module.MyPropertiesPageComponent,
+      ),
+    title: 'Mes annonces | Darna',
+  },
+  {
+    path: 'favorites',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/properties/pages/favorites-page.component').then(
+        (module) => module.FavoritesPageComponent,
+      ),
+    title: 'Mes favoris | Darna',
+  },
+  {
+    path: 'contact',
+    loadComponent: () =>
+      import('./features/info/info-page.component').then((module) => module.InfoPageComponent),
+    title: 'Contact | Darna',
+  },
+  {
+    path: 'support',
+    loadComponent: () =>
+      import('./features/info/info-page.component').then((module) => module.InfoPageComponent),
+    title: 'Assistance | Darna',
+  },
+  {
+    path: 'faq',
+    loadComponent: () =>
+      import('./features/info/info-page.component').then((module) => module.InfoPageComponent),
+    title: 'FAQ | Darna',
+  },
+  {
+    path: 'terms',
+    loadComponent: () =>
+      import('./features/info/info-page.component').then((module) => module.InfoPageComponent),
+    title: 'Conditions générales | Darna',
+  },
+  {
+    path: 'privacy',
+    loadComponent: () =>
+      import('./features/info/info-page.component').then((module) => module.InfoPageComponent),
+    title: 'Confidentialité | Darna',
+  },
+  {
+    path: 'cookies',
+    loadComponent: () =>
+      import('./features/info/info-page.component').then((module) => module.InfoPageComponent),
+    title: 'Cookies | Darna',
+  },
+  {
+    path: 'agencies',
+    loadComponent: () =>
+      import('./features/agencies/agency-page.component').then((module) => module.AgencyPageComponent),
+    title: 'Agences immobilières | Darna',
+  },
+  {
+    path: 'agencies/:id',
+    loadComponent: () =>
+      import('./features/agencies/agency-page.component').then((module) => module.AgencyPageComponent),
+    title: 'Agence immobilière | Darna',
+  },
+  {
+    path: 'agency',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./features/agencies/agency-page.component').then((module) => module.AgencyPageComponent),
+    title: 'Mon agence | Darna',
   },
   { path: '**', redirectTo: '' },
 ];

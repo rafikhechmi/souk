@@ -12,6 +12,58 @@ const ARABIC_TRANSLATIONS: Record<string, string> = {
   'Déposer une annonce': 'أضف إعلاناً',
   Connexion: 'تسجيل الدخول',
   'Créer un compte': 'إنشاء حساب',
+  Inscription: 'التسجيل',
+  'Agences immobilières': 'وكالات عقارية',
+  Contact: 'اتصل بنا',
+  'Mes annonces': 'إعلاناتي',
+  'Mes favoris': 'المفضلة',
+  'Mon agence': 'وكالتي',
+  'Mon profil': 'ملفي الشخصي',
+  'Ouvrir le menu': 'افتح القائمة',
+  'Vérifiée': 'موثقة',
+  'Aucune note publiée': 'لا توجد تقييمات منشورة',
+  annonces: 'إعلانات',
+  'Trouvez votre prochain chez-vous en Tunisie': 'اعثر على منزلك القادم في تونس',
+  'Explorez des milliers de biens immobiliers et trouvez celui qui vous correspond.':
+    'اكتشف آلاف العقارات واعثر على ما يناسبك.',
+  'Explorez par gouvernorat': 'استكشف حسب الولاية',
+  'Des quartiers de la capitale aux villes côtières.': 'من أحياء العاصمة إلى المدن الساحلية.',
+  'délégations couvertes': 'معتمديات',
+  'TROUVEZ VOTRE STYLE': 'اكتشف ما يناسبك',
+  'Explorez par catégorie': 'استكشف حسب الفئة',
+  'Découvrir les annonces': 'اكتشف الإعلانات',
+  'NOS PARTENAIRES': 'شركاؤنا',
+  'SIMPLE ET TRANSPARENT': 'بسيط وشفاف',
+  'Comment fonctionne Darna ?': 'كيف تعمل دارنا؟',
+  'Recherchez un bien': 'ابحث عن عقار',
+  'Filtrez par ville, budget et type de logement.': 'اختر المدينة والميزانية ونوع السكن.',
+  'Comparez les emplacements': 'قارن المواقع',
+  'Explorez les quartiers et les lieux à proximité.': 'اكتشف الأحياء والأماكن القريبة.',
+  'Contactez directement': 'تواصل مباشرة',
+  'Échangez avec les annonceurs et les agences.': 'تواصل مع المعلنين والوكالات.',
+  'Trouvez votre chez-vous': 'اعثر على منزلك',
+  'Avancez à votre rythme, avec les informations utiles.': 'اتخذ قرارك بالوتيرة التي تناسبك.',
+  'Vous souhaitez louer ou vendre votre bien ?': 'هل ترغب في تأجير أو بيع عقارك؟',
+  'Publiez votre annonce et présentez votre bien aux personnes qui le recherchent.':
+    'انشر إعلانك واعرض عقارك على الباحثين عنه.',
+  'La confiance au cœur de Darna': 'الثقة في صميم دارنا',
+  'Repérez les profils d’agences, consultez les informations des annonces et contactez directement les annonceurs. Les avis concernent uniquement les agences et ne garantissent pas une transaction.':
+    'تحقق من ملفات الوكالات، واطلع على معلومات الإعلانات، وتواصل مباشرة مع المعلنين. التقييمات تخص الوكالات فقط ولا تؤكد أي معاملة.',
+  'À propos de Darna': 'عن دارنا',
+  'Comment ça marche': 'كيف تعمل',
+  'Pourquoi choisir Darna': 'لماذا تختار دارنا',
+  Immobilier: 'العقارات',
+  'Biens à louer': 'عقارات للإيجار',
+  'Biens à vendre': 'عقارات للبيع',
+  'Trouver une agence': 'ابحث عن وكالة',
+  Assistance: 'المساعدة',
+  'Nous contacter': 'اتصل بنا',
+  'Centre d’aide': 'مركز المساعدة',
+  Légal: 'قانوني',
+  'Conditions générales': 'الشروط والأحكام',
+  Confidentialité: 'الخصوصية',
+  'Politique de cookies': 'سياسة ملفات تعريف الارتباط',
+  'Le marché immobilier tunisien': 'السوق العقاري التونسي',
   Déconnexion: 'تسجيل الخروج',
   'VOTRE PROCHAIN CHAPITRE COMMENCE ICI': 'فصلك الجديد يبدأ من هنا',
   'Trouvez votre place': 'اعثر على مكانك',
@@ -23,6 +75,8 @@ const ARABIC_TRANSLATIONS: Record<string, string> = {
   'À vendre': 'للبيع',
   Gouvernorat: 'الولاية',
   Délégation: 'المعتمدية',
+  'Ex. Mourouj': 'مثال: المروج',
+  'Choisir un gouvernorat': 'اختر ولاية',
   'Toute la Tunisie': 'كل تونس',
   Toutes: 'الكل',
   'Type de transaction': 'نوع المعاملة',
@@ -154,7 +208,6 @@ const ARABIC_TRANSLATIONS: Record<string, string> = {
   'Votre société': 'اسم شركتك',
   'Identifiant d’enregistrement': 'رقم التسجيل',
   'Adresse complète': 'العنوان الكامل',
-  'Choisir un gouvernorat': 'اختر ولاية',
   'Entrez un numéro tunisien valide de 8 chiffres.': 'أدخل رقم هاتف تونسي صحيحاً مكوناً من 8 أرقام.',
   'Répétez le mot de passe': 'أعد إدخال كلمة المرور',
   'Les mots de passe ne correspondent pas.': 'كلمتا المرور غير متطابقتين.',
@@ -208,7 +261,6 @@ const ARABIC_TRANSLATIONS: Record<string, string> = {
   'Démonstration frontend : les comptes et sessions ne remplacent pas une authentification sécurisée.':
     'عرض تجريبي: الحسابات والجلسات لا تحل محل المصادقة الآمنة.',
   'VOTRE ESPACE': 'مساحتك',
-  'Mon profil': 'ملفي الشخصي',
   'Gérez vos informations de compte Darna.': 'أدر معلومات حسابك في دارنا.',
   'Enregistrer les modifications': 'حفظ التغييرات',
   'Compte professionnel': 'حساب مهني',
@@ -229,13 +281,28 @@ const ARABIC_TRANSLATIONS: Record<string, string> = {
 export class LanguageService {
   language: AppLanguage = 'fr';
 
+  constructor() {
+    if (typeof localStorage !== 'undefined') {
+      const saved = localStorage.getItem('darna.language');
+      if (saved === 'fr' || saved === 'ar') this.language = saved;
+    }
+    this.applyDocumentLanguage();
+  }
+
   setLanguage(language: AppLanguage): void {
     this.language = language;
-    document.documentElement.lang = language;
-    document.documentElement.dir = language === 'ar' ? 'rtl' : 'ltr';
+    if (typeof localStorage !== 'undefined') localStorage.setItem('darna.language', language);
+    this.applyDocumentLanguage();
   }
 
   translate(frenchText: string): string {
     return this.language === 'ar' ? (ARABIC_TRANSLATIONS[frenchText] ?? frenchText) : frenchText;
+  }
+
+  private applyDocumentLanguage(): void {
+    if (typeof document !== 'undefined') {
+      document.documentElement.lang = this.language;
+      document.documentElement.dir = this.language === 'ar' ? 'rtl' : 'ltr';
+    }
   }
 }

@@ -21,76 +21,36 @@ select {
   font: inherit;
 }
 
-.price-marker-container {
-  border: 0;
-  background: transparent;
-}
-
-.price-marker {
-  display: block;
-  width: max-content;
-  max-width: 92px;
-  padding: 7px 9px;
-  border: 2px solid #fff;
-  border-radius: 6px;
-  color: #fff;
-  background: #12394b;
-  box-shadow: 0 2px 7px rgba(13, 35, 49, 0.3);
-  font-family: Inter, 'Segoe UI', Arial, sans-serif;
-  font-size: 10px;
-  font-weight: 750;
-  line-height: 1;
-  text-align: center;
-  white-space: nowrap;
-}
-
-.price-marker::after {
-  position: absolute;
-  bottom: -6px;
-  left: calc(50% - 5px);
-  width: 9px;
-  height: 9px;
-  transform: rotate(45deg);
-  border-right: 2px solid #fff;
-  border-bottom: 2px solid #fff;
-  background: #12394b;
-  content: '';
-}
-
-.price-marker.is-active {
-  z-index: 2;
-  color: #12394b;
-  background: #55d0bd;
-  transform: scale(1.09);
-}
-
-.price-marker.is-nearby {
-  color: #fff;
-  background: #0c817a;
-}
-
-.price-marker.is-nearby::after {
-  background: #0c817a;
-}
-
-.price-marker.is-active::after {
-  background: #55d0bd;
-}
-
-.property-popup .leaflet-popup-content-wrapper {
-  border-radius: 8px;
-}
-
-.property-popup .leaflet-popup-content {
-  margin: 12px 14px;
-}
-
 .map-popup-content {
   display: grid;
   gap: 5px;
   color: #273f4e;
   font-family: Inter, 'Segoe UI', Arial, sans-serif;
   font-size: 11px;
+}
+
+.map-actions {
+  position: absolute;
+  z-index: 10001;
+  top: 14px;
+  right: 58px;
+}
+
+.map-filter-button {
+  padding: 10px 12px;
+  border: 1px solid #e1e9e8;
+  border-radius: 6px;
+  color: #284653;
+  background: #fff;
+  box-shadow: 0 2px 8px rgba(20, 43, 64, 0.14);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.map-filter-button:hover {
+  color: #0b8179;
+  background: #f5faf9;
 }
 
 .map-popup-content strong {
@@ -106,23 +66,31 @@ select {
   text-decoration: none;
 }
 
+.map-popup-actions {
+  display: grid;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.map-popup-actions button {
+  padding: 8px 10px;
+  border: 1px solid #dbe8e6;
+  border-radius: 5px;
+  color: #0b8179;
+  background: #fff;
+  font: inherit;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.map-popup-actions button:first-child {
+  border-color: #0b8179;
+  color: #fff;
+  background: #0b8179;
+}
+
 .map-popup-content .approximate-distance {
   color: #51716e;
   font-size: 10px;
-}
-
-.marker-cluster-small,
-.marker-cluster-medium,
-.marker-cluster-large {
-  color: #fff;
-  background: rgba(11, 129, 121, 0.28);
-}
-
-.marker-cluster-small div,
-.marker-cluster-medium div,
-.marker-cluster-large div {
-  color: #fff;
-  background: #0b8179;
-  font-family: Inter, 'Segoe UI', Arial, sans-serif;
-  font-weight: 700;
 }

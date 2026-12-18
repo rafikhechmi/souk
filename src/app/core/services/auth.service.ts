@@ -49,9 +49,20 @@ export class AuthService {
         verificationStatus: 'VERIFIED',
       },
     };
+    const demoAdmin: User = {
+      id: 'demo-admin',
+      accountType: 'INDIVIDUAL',
+      firstName: 'Admin',
+      lastName: 'Darna',
+      email: 'admin@darna.tn',
+      phone: '+21670123456',
+      role: 'ADMIN',
+      createdAt: '2025-01-01',
+    };
 
     this.usersByEmail.set(demoUser.email, { password: 'DarnaDemo123!', user: demoUser });
     this.usersByEmail.set(demoAgency.email, { password: 'DarnaDemo123!', user: demoAgency });
+    this.usersByEmail.set(demoAdmin.email, { password: 'DarnaDemo123!', user: demoAdmin });
   }
 
   login(credentials: LoginCredentials): Observable<User> {

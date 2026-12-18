@@ -1,7 +1,9 @@
 import { Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { AuthService } from '../../core/services/auth.service';
+import { FavoritesService } from '../properties/services/favorites.service';
 import {
   Property,
   PropertyBounds,
@@ -28,6 +30,9 @@ export class HomePageComponent implements OnInit {
   private readonly nearbyPropertiesService = inject(NearbyPropertiesService);
   readonly languageService = inject(LanguageService);
   private readonly route = inject(ActivatedRoute);
+  private readonly router = inject(Router);
+  private readonly auth = inject(AuthService);
+  private readonly favorites = inject(FavoritesService);
   private readonly destroyRef = inject(DestroyRef);
   @ViewChild(PropertyMapComponent) private propertyMap?: PropertyMapComponent;
 
@@ -39,10 +44,25 @@ export class HomePageComponent implements OnInit {
     { value: 'land', label: 'Terrain' },
     { value: 'commercial', label: 'Local commercial' },
   ];
+  readonly featuredGovernorates = [
+    { name: 'Tunis', image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=700&q=80' },
+    { name: 'Ariana', image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=700&q=80' },
+    { name: 'Sousse', image: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=700&q=80' },
+    { name: 'Nabeul', image: 'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=700&q=80' },
+    { name: 'Sfax', image: 'https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=700&q=80' },
+    { name: 'Bizerte', image: 'https://images.unsplash.com/photo-1498307833015-e7b400441eb8?auto=format&fit=crop&w=700&q=80' },
+  ];
+  readonly featuredAgencies = [
+    { id: 'darna-immo', name: 'Darna Immobilier', location: 'Tunis', listings: 18, verified: true, image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=240&q=80' },
+    { id: 'maison-tunisie', name: 'Maison Tunisie', location: 'Nabeul', listings: 9, verified: false, image: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=240&q=80' },
+    { id: 'sahel-habitat', name: 'Sahel Habitat', location: 'Sousse', listings: 14, verified: true, image: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=240&q=80' },
+  ];
 
   filters: PropertyFilters = this.emptyFilters();
   locations: PropertyLocation[] = [];
   properties: Property[] = [];
+  allProperties: Property[] = [];
+  featuredProperties: Property[] = [];
   activePropertyId: string | null = null;
   selectedPropertyId: string | null = null;
   savedPropertyIds = new Set<string>();
@@ -74,6 +94,11 @@ export class HomePageComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    this.savedPropertyIds = new Set(this.favorites.getIds());
+    this.propertyService.getProperties().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((items) => {
+      this.allProperties = items.filter((item) => !item.status || item.status === 'PUBLISHED');
+      this.featuredProperties = items.filter((item) => item.featured && (!item.status || item.status === 'PUBLISHED'));
+    });
     this.propertyService
       .getLocations()
       .pipe(takeUntilDestroyed(this.destroyRef))
@@ -113,6 +138,23 @@ export class HomePageComponent implements OnInit {
     this.refreshResults();
   }
 
+  browseGovernorate(governorate: string): void {
+    this.filters.governorate = governorate;
+    this.filters.delegation = '';
+    this.refreshResults();
+    document.querySelector('.results-section')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  browseType(propertyType: PropertyType): void {
+    this.filters.propertyType = propertyType;
+    this.refreshResults();
+    document.querySelector('.results-section')?.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  governorateCount(governorate: string): number {
+    return this.allProperties.filter((property) => property.governorate === governorate).length;
+  }
+
   resetFilters(): void {
     this.filters = this.emptyFilters();
     this.mapBounds = undefined;
@@ -143,6 +185,32 @@ export class HomePageComponent implements OnInit {
         this.selectedProperty = selected ?? null;
         this.refreshNearbyProperties();
       });
+  }
+
+  filterByProperty(property: Property): void {
+    this.filters = {
+      ...this.emptyFilters(),
+      transactionType: property.transactionType,
+      governorate: property.governorate,
+      delegation: property.delegation,
+      propertyType: property.propertyType,
+    };
+    this.mapBounds = undefined;
+    this.selectedPropertyId = property.id;
+    this.selectedProperty = property;
+    this.userLocation = null;
+    this.refreshResults();
+    this.refreshNearbyProperties();
+  }
+
+  openFilters(): void {
+    this.view = 'list';
+    setTimeout(() => {
+      document.getElementById('search-filters')?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    });
   }
 
   selectCardProperty(property: Property): void {
@@ -211,13 +279,11 @@ export class HomePageComponent implements OnInit {
 
   toggleSaved(id: string, event: Event): void {
     event.stopPropagation();
-    const saved = new Set(this.savedPropertyIds);
-    if (saved.has(id)) {
-      saved.delete(id);
-    } else {
-      saved.add(id);
+    if (!this.auth.isAuthenticated()) {
+      void this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url || '/' } });
+      return;
     }
-    this.savedPropertyIds = saved;
+    this.savedPropertyIds = new Set(this.favorites.toggle(id));
   }
 
   formatPrice(price: number): string {

@@ -10,20 +10,49 @@
       <span class="brand-name">darna<span>.</span></span>
     </a>
 
-    <nav class="main-navigation" [attr.aria-label]="translate('Navigation principale')">
+    <button class="menu-toggle" type="button" [attr.aria-expanded]="menuOpen" aria-controls="primary-navigation" (click)="menuOpen = !menuOpen">{{ menuOpen ? '×' : '☰' }}<span class="visually-hidden">{{ translate('Ouvrir le menu') }}</span></button>
+    <nav id="primary-navigation" class="main-navigation" [class.mobile-open]="menuOpen" (click)="menuOpen = false" [attr.aria-label]="translate('Navigation principale')">
       <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">{{
         translate('Accueil')
       }}</a>
       <a routerLink="/" [queryParams]="{ transactionType: 'rent' }">{{ translate('Louer') }}</a>
       <a routerLink="/" [queryParams]="{ transactionType: 'sale' }">{{ translate('Acheter') }}</a>
+      <a routerLink="/agencies">{{ translate('Agences immobilières') }}</a>
+      <a routerLink="/contact">{{ translate('Contact') }}</a>
+      @if (authService.user$ | async; as mobileUser) {
+        <a class="mobile-only" routerLink="/my-properties">{{ translate('Mes annonces') }}</a>
+        <a class="mobile-only" routerLink="/favorites">{{ translate('Mes favoris') }}</a>
+        @if (mobileUser.accountType === 'COMPANY') {
+          <a class="mobile-only" routerLink="/agency">{{ translate('Mon agence') }}</a>
+        }
+        <a class="mobile-only" routerLink="/profile">{{ translate('Mon profil') }}</a>
+        <button class="mobile-only mobile-logout" type="button" (click)="logout()">{{ translate('Déconnexion') }}</button>
+      } @else {
+        <a class="mobile-only" routerLink="/login">{{ translate('Connexion') }}</a>
+        <a class="mobile-only" routerLink="/register">{{ translate('Inscription') }}</a>
+      }
     </nav>
 
     <div class="header-actions">
-      <a class="list-property-link" routerLink="/register">
+      <a
+        class="list-property-link"
+        [attr.aria-label]="translate('Déposer une annonce')"
+        [routerLink]="(authService.user$ | async) ? '/properties/create' : '/login'"
+        [queryParams]="(authService.user$ | async) ? null : { returnUrl: '/properties/create' }"
+      >
         <span aria-hidden="true">＋</span> {{ translate('Déposer une annonce') }}
       </a>
       <span class="action-divider" aria-hidden="true"></span>
       @if (authService.user$ | async; as user) {
+        <a class="text-action profile-link" routerLink="/my-properties">
+          {{ translate('Mes annonces') }}
+        </a>
+        <a class="text-action profile-link" routerLink="/favorites">
+          {{ translate('Mes favoris') }}
+        </a>
+        @if (user.accountType === 'COMPANY') {
+          <a class="text-action profile-link" routerLink="/agency">{{ translate('Mon agence') }}</a>
+        }
         <a class="text-action profile-link" routerLink="/profile">
           {{ user.firstName }} {{ user.lastName }}
         </a>
@@ -52,3 +81,17 @@
 </header>
 
 <router-outlet />
+
+<footer class="site-footer">
+  <div class="footer-columns">
+    <section><h2>DARNA</h2><a routerLink="/">{{ translate('À propos de Darna') }}</a><a routerLink="/faq">{{ translate('Comment ça marche') }}</a><a routerLink="/support">{{ translate('Pourquoi choisir Darna') }}</a></section>
+    <section><h2>{{ translate('Immobilier') }}</h2><a routerLink="/" [queryParams]="{ transactionType: 'rent' }">{{ translate('Biens à louer') }}</a><a routerLink="/" [queryParams]="{ transactionType: 'sale' }">{{ translate('Biens à vendre') }}</a><a routerLink="/properties/create">{{ translate('Déposer une annonce') }}</a><a routerLink="/agencies">{{ translate('Trouver une agence') }}</a></section>
+    <section><h2>{{ translate('Assistance') }}</h2><a routerLink="/contact">{{ translate('Nous contacter') }}</a><a routerLink="/support">{{ translate('Centre d’aide') }}</a><a routerLink="/faq">FAQ</a></section>
+    <section><h2>{{ translate('Légal') }}</h2><a routerLink="/terms">{{ translate('Conditions générales') }}</a><a routerLink="/privacy">{{ translate('Confidentialité') }}</a><a routerLink="/cookies">{{ translate('Politique de cookies') }}</a></section>
+  </div>
+  <div class="footer-bottom">
+    <span>© {{ currentYear }} Darna · {{ translate('Le marché immobilier tunisien') }}</span>
+    <a href="https://www.facebook.com/" target="_blank" rel="noopener noreferrer">Facebook</a>
+    <a href="https://www.instagram.com/" target="_blank" rel="noopener noreferrer">Instagram</a>
+  </div>
+</footer>
