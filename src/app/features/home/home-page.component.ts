@@ -94,6 +94,9 @@ export class HomePageComponent implements OnInit {
   }
 
   ngOnInit(): void {
+    if (window.matchMedia('(max-width: 700px)').matches) {
+      this.view = 'map';
+    }
     this.savedPropertyIds = new Set(this.favorites.getIds());
     this.propertyService.getProperties().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((items) => {
       this.allProperties = items.filter((item) => !item.status || item.status === 'PUBLISHED');

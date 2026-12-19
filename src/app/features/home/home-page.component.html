@@ -1,16 +1,29 @@
 <main>
   <section class="search-hero">
-    <div class="hero-copy">
-      <p class="eyebrow">{{ translate('VOTRE PROCHAIN CHAPITRE COMMENCE ICI') }}</p>
-      <h1>
-        {{ translate('Trouvez votre prochain chez-vous en Tunisie') }}
-      </h1>
-      <p class="hero-description">
-        {{ translate('Explorez des milliers de biens immobiliers et trouvez celui qui vous correspond.') }}
-      </p>
-    </div>
+    <div class="search-hero-inner">
+      <div class="hero-copy">
+        <p class="eyebrow">{{ translate('VOTRE PROCHAIN CHAPITRE COMMENCE ICI') }}</p>
+        <h1>{{ translate('Trouvez votre prochain chez-vous en Tunisie') }}</h1>
+        <p class="hero-description">
+          {{ translate('Explorez des milliers de biens immobiliers et trouvez celui qui vous correspond.') }}
+        </p>
+        <div class="hero-proof">
+          <span><b>✓</b> {{ translate('Annonces vérifiées') }}</span>
+          <span><b>✓</b> {{ translate('Contact direct') }}</span>
+        </div>
+        <div class="popular-searches">
+          <span>{{ translate('Destinations populaires') }}</span>
+          <div>
+            @for (governorate of featuredGovernorates.slice(0, 4); track governorate.name) {
+              <button type="button" (click)="browseGovernorate(governorate.name)">
+                {{ governorate.name }}
+              </button>
+            }
+          </div>
+        </div>
+      </div>
 
-    <form id="search-filters" class="search-panel" (ngSubmit)="search()">
+      <form id="search-filters" class="search-panel" (ngSubmit)="search()">
       <div
         class="transaction-tabs"
         role="group"
@@ -145,12 +158,7 @@
           {{ translate('Rechercher') }}
         </button>
       </div>
-    </form>
-
-    <div class="trust-row">
-      <span><b>●</b> {{ translate('Annonces vérifiées') }}</span>
-      <span><b>●</b> {{ translate('Partout en Tunisie') }}</span>
-      <span><b>●</b> {{ translate('Contact direct') }}</span>
+      </form>
     </div>
   </section>
 
