@@ -1,0 +1,145 @@
+﻿<main class="rentals-page">
+  <section class="page-head">
+    <p class="eyebrow">{{ translate(isColocation ? 'Colocation en Tunisie' : 'Location en Tunisie') }}</p>
+    <h1>{{ translate(isColocation ? 'Trouvez une colocation' : 'Annonces de location') }}</h1>
+    <p>{{ translate('Parcourez les logements disponibles et contactez directement le propriétaire.') }}</p>
+  </section>
+
+  <section class="filters-bar">
+    <form class="filters-form" (ngSubmit)="search()">
+      <label class="field field-grow">
+        <span>{{ translate('Ville ou quartier') }}</span>
+        <input name="location" [(ngModel)]="locationQuery" [placeholder]="translate('Tunis, La Marsa, Sousse…')" />
+      </label>
+      <label class="field">
+        <span>{{ translate('Type') }}</span>
+        <select name="propertyType" [(ngModel)]="filters.propertyType" [disabled]="isColocation">
+          <option value="">{{ translate('Tous') }}</option>
+          @for (type of propertyTypes; track type.value) {
+            <option [value]="type.value">{{ translate(type.label) }}</option>
+          }
+        </select>
+      </label>
+      <label class="field">
+        <span>{{ translate('Budget max') }}</span>
+        <input name="maxPrice" type="number" min="0" [(ngModel)]="filters.maxPrice" placeholder="TND" />
+      </label>
+      <label class="field">
+        <span>{{ translate('Chambres') }}</span>
+        <select name="bedrooms" [(ngModel)]="filters.bedrooms">
+          <option [ngValue]="null">{{ translate('Toutes') }}</option>
+          <option [ngValue]="1">S+1+</option>
+          <option [ngValue]="2">S+2+</option>
+          <option [ngValue]="3">S+3+</option>
+          <option [ngValue]="4">4+</option>
+        </select>
+      </label>
+      <button type="submit" class="btn-search">{{ translate('Rechercher') }}</button>
+    </form>
+    <div class="filters-extra">
+      <label class="check"><input type="checkbox" name="furnished" [(ngModel)]="filters.furnished" (change)="search()" /> {{ translate('Meublé') }}</label>
+      <label class="check"><input type="checkbox" name="parking" [(ngModel)]="filters.parking" (change)="search()" /> {{ translate('Parking') }}</label>
+      @if (activeBounds) {
+        <button type="button" class="reset-link" (click)="clearAreaFilter()">{{ translate('Effacer la zone carte') }}</button>
+      }
+      <button type="button" class="reset-link" (click)="resetFilters()">{{ translate('Réinitialiser') }}</button>
+    </div>
+  </section>
+
+  <div class="mobile-view-toggle" aria-label="Affichage">
+    <button type="button" [class.active]="viewMode === 'list'" (click)="setViewMode('list')">{{ translate('Liste') }}</button>
+    <button type="button" [class.active]="viewMode === 'map'" (click)="setViewMode('map')">{{ translate('Carte') }}</button>
+  </div>
+
+  <section class="results-layout" [class.map-mode]="viewMode === 'map'">
+    <div class="results-panel">
+      <div class="results-head">
+        <div>
+          <strong>{{ results.length }} {{ translate(results.length === 1 ? 'annonce' : 'annonces') }}</strong>
+          @if (activeBounds) { <span class="bounds-pill">{{ translate('Zone carte active') }}</span> }
+        </div>
+        <label class="sort-label">
+          {{ translate('Trier par') }}
+          <select [ngModel]="sort" (ngModelChange)="changeSort($event)">
+            <option value="newest">{{ translate('Plus récentes') }}</option>
+            <option value="price-low">{{ translate('Prix croissant') }}</option>
+            <option value="price-high">{{ translate('Prix décroissant') }}</option>
+            <option value="surface">{{ translate('Surface') }}</option>
+          </select>
+        </label>
+      </div>
+
+      @if (loading) {
+        <div class="state-box">{{ translate('Chargement des annonces…') }}</div>
+      } @else if (error) {
+        <div class="state-box state-error">{{ error }}</div>
+      } @else if (results.length === 0) {
+        <div class="state-box">
+          <h3>{{ translate('Aucune annonce trouvée') }}</h3>
+          <p>{{ translate('Essayez d’élargir votre recherche ou de déplacer la carte.') }}</p>
+          <button type="button" class="btn-search" (click)="resetFilters()">{{ translate('Réinitialiser les filtres') }}</button>
+        </div>
+      } @else {
+        <div class="property-grid">
+          @for (property of visibleProperties; track trackById($index, property)) {
+            <article class="property-card" [class.is-selected]="selectedPropertyId === property.id" (mouseenter)="hoverProperty(property.id)" (mouseleave)="hoverProperty(null)">
+              <a class="card-media" [routerLink]="['/properties', property.id]" (click)="selectProperty(property.id)">
+                <img [src]="property.images[0]" [alt]="property.title" loading="lazy" />
+                <span class="status-badge" [class]="statusClass(property)">{{ translate(statusLabel(property)) }}</span>
+                <button type="button" class="fav-btn" [class.saved]="isFavorite(property.id)" (click)="toggleFavorite(property.id, $event)" [attr.aria-label]="translate('Ajouter aux favoris')">
+                  <span aria-hidden="true">{{ isFavorite(property.id) ? '♥' : '♡' }}</span>
+                </button>
+                <span class="price-tag">{{ formatPrice(property.price) }} <small>TND/mois</small></span>
+              </a>
+              <div class="card-body">
+                <p class="card-type">{{ translate(typeLabel(property.propertyType)) }}</p>
+                <a class="card-title-link" [routerLink]="['/properties', property.id]" (click)="selectProperty(property.id)"><h3 class="card-title">{{ property.title }}</h3></a>
+                <p class="card-location">{{ property.delegation }}, {{ property.governorate }}</p>
+                <div class="card-specs">
+                  @if (property.bedrooms > 0) { <span>{{ property.bedrooms }} {{ translate('ch.') }}</span> }
+                  <span>{{ property.surface }} m²</span>
+                  @if (property.furnished) { <span>{{ translate('Meublé') }}</span> }
+                </div>
+                <div class="card-footer">
+                  <span class="card-date">{{ publishedLabel(property.createdAt) }}</span>
+                  @if (!hasCoords(property)) {
+                    <span class="no-map-note">{{ translate('Localisation à confirmer') }}</span>
+                  } @else {
+                    <button type="button" class="map-link" (click)="selectProperty(property.id); setViewMode('map')">{{ translate('Voir sur la carte') }}</button>
+                  }
+                </div>
+              </div>
+            </article>
+          }
+        </div>
+        @if (visibleProperties.length < results.length) {
+          <div class="show-more-wrap">
+            <button type="button" class="show-more" (click)="showMore()">{{ translate('Afficher plus') }}</button>
+          </div>
+        }
+      }
+    </div>
+
+    <div class="map-panel" [class.mobile-visible]="viewMode === 'map'">
+      <div class="map-panel-head">
+        <div>
+          <strong>{{ translate('Carte des annonces') }}</strong>
+          <p>{{ translate('Déplacez la carte puis relancez la recherche dans la zone visible.') }}</p>
+        </div>
+      </div>
+      <div class="map-frame">
+        <app-property-map
+          [properties]="results"
+          [language]="languageService.language"
+          [selectedPropertyId]="selectedPropertyId"
+          [hoveredPropertyId]="hoveredPropertyId"
+          [showAreaSearchControl]="true"
+          (propertySelected)="selectProperty($event)"
+          (propertyHovered)="hoverProperty($event)"
+          (mapBoundsChanged)="onMapBoundsChanged($event)"
+          (searchArea)="searchThisArea($event)"
+        />
+      </div>
+    </div>
+  </section>
+</main>

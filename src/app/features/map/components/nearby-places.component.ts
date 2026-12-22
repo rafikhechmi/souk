@@ -1,4 +1,4 @@
-import {
+﻿import {
   AfterViewInit,
   Component,
   ElementRef,
@@ -9,10 +9,12 @@ import {
   ViewChild,
   inject,
 } from '@angular/core';
+import * as L from 'leaflet';
+import 'leaflet.markercluster';
 import { GeoPoint } from '../../../core/models/geo.model';
 import { NearbyPlace, NearbyPlaceCategory } from '../../../core/models/nearby-place.model';
 import { GeoUtilsService } from '../../../core/services/geo-utils.service';
-import { GoogleMapsService } from '../services/google-maps.service';
+import { LeafletMapService } from '../services/leaflet-map.service';
 import { OverpassService } from '../services/overpass.service';
 
 @Component({
@@ -21,31 +23,72 @@ import { OverpassService } from '../services/overpass.service';
   template: `
     <section id="property-map" class="poi-panel">
       <header>
-        <div><p>CARTE DU QUARTIER · GOOGLE MAPS</p><h2>Carte et lieux à proximité</h2></div>
-        <label>Rayon <select [value]="radius" (change)="changeRadius($event)"><option [value]="500">500 m</option><option [value]="1000">1 km</option><option [value]="2000">2 km</option><option [value]="5000">5 km</option></select></label>
+        <div>
+          <p>CARTE DU QUARTIER</p>
+          <h2>Carte et lieux à proximité</h2>
+        </div>
+        <label>Rayon
+          <select [value]="radius" (change)="changeRadius($event)">
+            <option [value]="500">500 m</option>
+            <option [value]="1000">1 km</option>
+            <option [value]="2000">2 km</option>
+            <option [value]="5000">5 km</option>
+          </select>
+        </label>
       </header>
-      <div class="poi-categories">@for (category of categories; track category.key) {
-        <label><input type="checkbox" [checked]="enabled.has(category.key)" (change)="toggle(category.key, $event)"> {{ category.icon }} {{ category.label }}</label>
-      }</div>
-      <div class="poi-map" #mapElement aria-label="Carte Google des lieux à proximité"></div>
+      <p class="poi-note">Données OpenStreetMap (Overpass) — indicatives. Les équipements affichés dépendent des données disponibles.</p>
+      <div class="poi-categories">
+        @for (category of categories; track category.key) {
+          <label>
+            <input type="checkbox" [checked]="enabled.has(category.key)" (change)="toggle(category.key, $event)" />
+            <span>{{ category.icon }}</span> {{ category.label }}
+          </label>
+        }
+      </div>
+      <div class="poi-map" #mapElement aria-label="Carte des lieux à proximité"></div>
       @if (mapError) { <p class="poi-error" role="status">{{ mapError }}</p> }
-      <p class="poi-attribution">Les points d’intérêt proviennent des données OpenStreetMap via Overpass API. © OpenStreetMap contributors.</p>
-      @if (loading) { <p role="status">Recherche des lieux à proximité…</p> }
-      @if (error) { <p class="poi-error" role="status">{{ error }} La carte du bien reste disponible.</p> }
-      <ul>@for (place of visiblePlaces; track place.id) {
-        <li><span class="poi-icon">{{ icon(place.category) }}</span><span><strong>{{ place.name }}</strong><small>{{ label(place.category) }} · {{ distance(place) }} à vol d’oiseau</small></span></li>
-      }</ul>
-      @if (!loading && !error && !visiblePlaces.length) { <p>Aucun lieu référencé dans cette catégorie et ce rayon.</p> }
+      @if (loading) { <p class="poi-status" role="status">Recherche des lieux à proximité…</p> }
+      @if (error) {
+        <div class="poi-error-box" role="status">
+          <p>{{ error }}</p>
+          <button type="button" (click)="load()">Réessayer</button>
+        </div>
+      }
+      <ul>
+        @for (place of visiblePlaces; track place.id) {
+          <li>
+            <span class="poi-icon" [style.background-color]="color(place.category)">{{ icon(place.category) }}</span>
+            <span><strong>{{ place.name }}</strong><small>{{ label(place.category) }} · {{ distance(place) }}</small></span>
+          </li>
+        }
+      </ul>
+      @if (!loading && !error && !visiblePlaces.length) {
+        <p class="poi-status">Aucun lieu référencé dans cette catégorie et ce rayon.</p>
+      }
     </section>
   `,
   styles: [`
-    .poi-panel{margin:34px 0 0;padding:24px;border:1px solid #e1e9e9;border-radius:12px;background:#fff;color:#233847;scroll-margin-top:20px}
-    header{display:flex;justify-content:space-between;align-items:center;gap:12px} header p{margin:0;color:#0b8179;font-size:10px;font-weight:800;letter-spacing:1px}
-    h2{margin:5px 0 15px;color:#173248;font-size:21px}.poi-categories{display:flex;flex-wrap:wrap;gap:10px 18px;margin:14px 0}.poi-categories label{font-size:12px}
-    .poi-map{height:340px;border-radius:9px;background:#e8eef0}.poi-attribution{font-size:10px;color:#71818a}.poi-error{color:#a33a42;font-size:11px}
-    ul{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:8px;padding:0;list-style:none}li{display:flex;align-items:center;gap:10px;padding:10px;border:1px solid #edf1f1;border-radius:7px}
-    li small{display:block;color:#71818a;margin-top:3px}.poi-icon{font-size:20px}
-  `],
+      .poi-panel { margin: 0; padding: 0; border: 0; background: transparent; color: #233847; }
+      header { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 8px; flex-wrap: wrap; }
+      header p { margin: 0; color: #0b8179; font-size: 10px; font-weight: 800; letter-spacing: 1px; }
+      h2 { margin: 5px 0 0; color: #173248; font-size: 21px; }
+      header label { font-size: 12px; color: #5a6d78; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; }
+      header select { padding: 8px 10px; border: 1px solid #dbe5e4; border-radius: 6px; font: inherit; }
+      .poi-note { margin: 0 0 12px; color: #72828c; font-size: 11px; line-height: 1.6; }
+      .poi-categories { display: flex; flex-wrap: wrap; gap: 10px 16px; margin: 12px 0; }
+      .poi-categories label { font-size: 12px; display: inline-flex; align-items: center; gap: 6px; color: #425a66; }
+      .poi-map { height: 360px; border-radius: 10px; background: #e8eef0; overflow: hidden; border: 1px solid #e3eaea; }
+      .poi-status { font-size: 12px; color: #6b7d88; margin: 12px 0 0; }
+      .poi-error { color: #a33a42; font-size: 11px; margin: 8px 0 0; }
+      .poi-error-box { margin-top: 10px; padding: 12px; border: 1px solid #f0d7d9; border-radius: 8px; background: #fffafa; color: #a33a42; font-size: 12px; }
+      .poi-error-box p { margin: 0 0 8px; }
+      .poi-error-box button { padding: 7px 10px; border: 1px solid #d9b8bb; border-radius: 6px; background: #fff; color: #8d3a43; font: inherit; cursor: pointer; }
+      ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; padding: 0; margin: 14px 0 0; list-style: none; }
+      li { display: flex; align-items: center; gap: 10px; padding: 10px; border: 1px solid #edf1f1; border-radius: 8px; background: #fcfefe; }
+      li strong { display: block; font-size: 12px; color: #1f3342; }
+      li small { display: block; color: #71818a; margin-top: 3px; font-size: 11px; }
+      .poi-icon { width: 28px; height: 28px; display: grid; place-items: center; border-radius: 50%; color: #fff; font-size: 13px; flex: 0 0 auto; }
+    `],
 })
 export class NearbyPlacesComponent implements OnChanges, AfterViewInit, OnDestroy {
   @Input({ required: true }) center!: GeoPoint;
@@ -57,16 +100,20 @@ export class NearbyPlacesComponent implements OnChanges, AfterViewInit, OnDestro
   mapError = '';
   enabled = new Set<NearbyPlaceCategory>(['shopping', 'transportation', 'education', 'healthcare', 'leisure']);
   readonly categories: { key: NearbyPlaceCategory; label: string; icon: string }[] = [
-    { key: 'shopping', label: 'Commerces', icon: '🛍️' }, { key: 'transportation', label: 'Transport', icon: '🚌' },
-    { key: 'education', label: 'Éducation', icon: '🎓' }, { key: 'healthcare', label: 'Santé', icon: '⚕️' },
-    { key: 'leisure', label: 'Loisirs', icon: '🌳' },
+    { key: 'shopping', label: 'Commerces', icon: '🛒' },
+    { key: 'transportation', label: 'Transport', icon: '🚌' },
+    { key: 'education', label: 'Éducation', icon: '🎓' },
+    { key: 'healthcare', label: 'Santé', icon: '✚' },
+    { key: 'leisure', label: 'Loisirs', icon: '🌿' },
   ];
   private readonly overpass = inject(OverpassService);
   private readonly geo = inject(GeoUtilsService);
-  private readonly googleMaps = inject(GoogleMapsService);
-  private map?: google.maps.Map;
-  private readonly markers: google.maps.Marker[] = [];
-  private propertyMarker?: google.maps.Marker;
+  private readonly leafletMaps = inject(LeafletMapService);
+  private map?: L.Map;
+  private cluster?: L.MarkerClusterGroup;
+  private readonly markers: L.Marker[] = [];
+  private propertyMarker?: L.Marker;
+  private resizeObserver?: ResizeObserver;
   private destroyed = false;
 
   get visiblePlaces(): NearbyPlace[] {
@@ -79,19 +126,19 @@ export class NearbyPlacesComponent implements OnChanges, AfterViewInit, OnDestro
   }
 
   ngOnChanges(changes: SimpleChanges): void {
-    if (changes['center']) {
-      if (this.map) {
-        this.map.setCenter({ lat: this.center.latitude, lng: this.center.longitude });
-        this.propertyMarker?.setPosition({ lat: this.center.latitude, lng: this.center.longitude });
-        this.load();
-      }
+    if (changes['center'] && this.map && this.isValidPoint(this.center)) {
+      const position: L.LatLngExpression = [this.center.latitude, this.center.longitude];
+      this.map.setView(position, this.map.getZoom());
+      this.propertyMarker?.setLatLng(position);
+      this.load();
     }
   }
 
   ngOnDestroy(): void {
     this.destroyed = true;
-    for (const marker of this.markers) marker.setMap(null);
-    this.propertyMarker?.setMap(null);
+    this.resizeObserver?.disconnect();
+    this.map?.off();
+    this.map?.remove();
     this.markers.length = 0;
     this.map = undefined;
   }
@@ -118,87 +165,74 @@ export class NearbyPlacesComponent implements OnChanges, AfterViewInit, OnDestro
   }
 
   distance(place: NearbyPlace): string {
-    const meters = this.geo.calculateDistance(
-      this.center.latitude,
-      this.center.longitude,
-      place.latitude,
-      place.longitude,
-    );
+    const meters = this.geo.calculateDistance(this.center.latitude, this.center.longitude, place.latitude, place.longitude);
     return meters < 1000 ? `${Math.round(meters)} m` : `${(meters / 1000).toFixed(1)} km`;
   }
 
-  private async initializeMap(): Promise<void> {
+  private initializeMap(): void {
     try {
-      await this.googleMaps.load();
-      if (this.destroyed || !this.element) return;
-      this.map = new google.maps.Map(this.element.nativeElement, {
-        center: { lat: this.center.latitude, lng: this.center.longitude },
-        zoom: 15,
-        mapTypeControl: false,
-        streetViewControl: false,
+      if (this.destroyed || !this.element || !this.isValidPoint(this.center)) return;
+      const position: L.LatLngExpression = [this.center.latitude, this.center.longitude];
+      this.map = this.leafletMaps.createMap(this.element.nativeElement, position, 15, (status) => {
+        this.mapError = status === 'error'
+          ? 'Certaines tuiles de la carte sont indisponibles. Vérifiez votre connexion.'
+          : status === 'loaded' ? '' : this.mapError;
       });
-      this.propertyMarker = new google.maps.Marker({
-        map: this.map,
-        position: { lat: this.center.latitude, lng: this.center.longitude },
-        title: 'Bien sélectionné',
-      });
+      this.cluster = L.markerClusterGroup({ chunkedLoading: true, showCoverageOnHover: false });
+      this.map.addLayer(this.cluster);
+      this.propertyMarker = L.marker(position, {
+        title: 'Emplacement approximatif du bien',
+        icon: L.divIcon({ className: 'property-location-marker', html: '<span></span>', iconSize: [24, 24], iconAnchor: [12, 12] }),
+      }).addTo(this.map);
+      this.resizeObserver = new ResizeObserver(() => this.map?.invalidateSize({ pan: false }));
+      this.resizeObserver.observe(this.element.nativeElement);
       this.drawMarkers();
     } catch (error) {
-      this.mapError =
-        error instanceof Error ? error.message : 'La carte Google Maps est indisponible.';
+      this.mapError = error instanceof Error ? error.message : 'La carte est momentanément indisponible.';
     }
   }
 
-  private load(): void {
+  load(): void {
+    if (!this.isValidPoint(this.center)) return;
     this.loading = true;
     this.error = '';
     this.overpass.getPlaces(this.center, this.radius).subscribe({
-      next: (places) => {
-        this.places = places;
-        this.loading = false;
-        this.drawMarkers();
-      },
+      next: (places) => { this.places = places; this.loading = false; this.drawMarkers(); },
       error: (error: unknown) => {
-        this.error =
-          error instanceof Error ? error.message : 'Les lieux voisins sont indisponibles.';
+        this.error = error instanceof Error ? error.message : 'Les lieux à proximité sont indisponibles.';
         this.loading = false;
       },
     });
   }
 
   private drawMarkers(): void {
-    for (const marker of this.markers) marker.setMap(null);
+    this.cluster?.clearLayers();
     this.markers.length = 0;
-    if (!this.map) return;
+    if (!this.map || !this.cluster) return;
     for (const place of this.visiblePlaces) {
-      const marker = new google.maps.Marker({
-        map: this.map,
-        position: { lat: place.latitude, lng: place.longitude },
+      const marker = L.marker([place.latitude, place.longitude], {
         title: `${place.name} · ${this.distance(place)}`,
-        icon: {
-          path: google.maps.SymbolPath.CIRCLE,
-          scale: 8,
-          fillColor: this.color(place.category),
-          fillOpacity: 1,
-          strokeColor: '#fff',
-          strokeWeight: 2,
-        },
+        icon: L.divIcon({
+          className: 'poi-marker',
+          html: `<span style="background-color:${this.color(place.category)}">${this.icon(place.category)}</span>`,
+          iconSize: [30, 30],
+          iconAnchor: [15, 15],
+        }),
       });
       const content = document.createElement('span');
       content.textContent = `${this.icon(place.category)} ${place.name} · ${this.distance(place)}`;
-      const infoWindow = new google.maps.InfoWindow({ content });
-      marker.addListener('click', () => infoWindow.open({ map: this.map, anchor: marker }));
+      marker.bindPopup(content);
       this.markers.push(marker);
     }
+    this.cluster.addLayers(this.markers);
+    this.map.invalidateSize({ pan: false });
+  }
+
+  private isValidPoint(point: GeoPoint): boolean {
+    return !!point && Number.isFinite(point.latitude) && Number.isFinite(point.longitude);
   }
 
   private color(category: NearbyPlaceCategory): string {
-    return {
-      shopping: '#e18a25',
-      transportation: '#397dd0',
-      education: '#8a61b2',
-      healthcare: '#d34a50',
-      leisure: '#288a55',
-    }[category];
+    return { shopping: '#e18a25', transportation: '#397dd0', education: '#8a61b2', healthcare: '#d34a50', leisure: '#288a55' }[category];
   }
 }

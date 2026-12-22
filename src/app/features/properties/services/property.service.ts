@@ -21,7 +21,9 @@ export class PropertyService {
   }
 
   getPropertyById(id: string): Observable<Property | undefined> {
-    return this.getProperties().pipe(map((properties) => properties.find((property) => property.id === id)));
+    return this.getProperties().pipe(
+      map((properties) => properties.find((property) => property.id === id)),
+    );
   }
 
   getMyProperties(): Observable<Property[]> {
@@ -75,32 +77,42 @@ export class PropertyService {
   }
 
   searchProperties(filters: PropertyFilters, bounds?: PropertyBounds): Observable<SearchResult> {
-    const properties = [...MOCK_PROPERTIES, ...this.readCreatedProperties()].filter((property) => {
-      if (property.status && property.status !== 'PUBLISHED') return false;
-      if (filters.transactionType && property.transactionType !== filters.transactionType)
-        return false;
-      if (filters.governorate && !this.matchesLocation(property.governorate, filters.governorate))
-        return false;
-      if (filters.delegation && !this.matchesLocation(property.delegation, filters.delegation))
-        return false;
-      if (filters.propertyType && property.propertyType !== filters.propertyType) return false;
-      if (filters.minPrice !== null && property.price < filters.minPrice) return false;
-      if (filters.maxPrice !== null && property.price > filters.maxPrice) return false;
-      if (filters.bedrooms !== null && property.bedrooms < filters.bedrooms) return false;
-      if (filters.furnished && !property.furnished) return false;
-      if (filters.parking && !property.parking) return false;
-      if (
-        bounds &&
-        (property.latitude < bounds.south ||
-          property.latitude > bounds.north ||
-          property.longitude < bounds.west ||
-          property.longitude > bounds.east)
-      ) {
-        return false;
-      }
+    const properties = [...MOCK_PROPERTIES, ...this.readCreatedProperties()]
+      .filter((property) => {
+        if (property.status && property.status !== 'PUBLISHED') return false;
+        if (filters.transactionType && property.transactionType !== filters.transactionType)
+          return false;
+        if (filters.governorate && !this.matchesLocation(property.governorate, filters.governorate))
+          return false;
+        if (filters.delegation && !this.matchesLocation(property.delegation, filters.delegation))
+          return false;
+        if (filters.propertyType && property.propertyType !== filters.propertyType) return false;
+        if (filters.minPrice !== null && property.price < filters.minPrice) return false;
+        if (filters.maxPrice !== null && property.price > filters.maxPrice) return false;
+        if (filters.bedrooms !== null && property.bedrooms < filters.bedrooms) return false;
+        if (filters.maxBedrooms != null && property.bedrooms > filters.maxBedrooms) return false;
+        if (filters.bathrooms != null && property.bathrooms < filters.bathrooms) return false;
+        if (filters.minSurface != null && property.surface < filters.minSurface) return false;
+        if (filters.maxSurface != null && property.surface > filters.maxSurface) return false;
+        if (filters.furnished && !property.furnished) return false;
+        if (filters.parking && !property.parking) return false;
+        if (filters.petsAllowed && !property.petsAllowed) return false;
+        if (filters.garden && !property.garden) return false;
+        if (filters.balcony && !property.balcony) return false;
+        if (filters.airConditioning && !property.airConditioning) return false;
+        if (
+          bounds &&
+          (property.latitude < bounds.south ||
+            property.latitude > bounds.north ||
+            property.longitude < bounds.west ||
+            property.longitude > bounds.east)
+        ) {
+          return false;
+        }
 
-      return true;
-    }).sort((first, second) => Number(second.featured) - Number(first.featured));
+        return true;
+      })
+      .sort((first, second) => Number(second.featured) - Number(first.featured));
 
     return of({ properties, total: properties.length });
   }
@@ -121,7 +133,11 @@ export class PropertyService {
 
   getFeaturedProperties(): Observable<Property[]> {
     return this.getProperties().pipe(
-      map((properties) => properties.filter((property) => property.featured && (!property.status || property.status === 'PUBLISHED'))),
+      map((properties) =>
+        properties.filter(
+          (property) => property.featured && (!property.status || property.status === 'PUBLISHED'),
+        ),
+      ),
     );
   }
 

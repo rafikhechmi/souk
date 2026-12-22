@@ -1,4 +1,4 @@
-import { Routes } from '@angular/router';
+﻿import { Routes } from '@angular/router';
 import { authGuard } from './core/guards/auth.guard';
 import { guestGuard } from './core/guards/guest.guard';
 
@@ -7,7 +7,24 @@ export const routes: Routes = [
     path: '',
     loadComponent: () =>
       import('./features/home/home-page.component').then((module) => module.HomePageComponent),
-    title: 'Darna | Trouvez votre bien en Tunisie',
+    title: 'Darna | Location immobilière en Tunisie',
+  },
+  {
+    path: 'rentals',
+    loadComponent: () =>
+      import('./features/properties/pages/rentals-page.component').then(
+        (module) => module.RentalsPageComponent,
+      ),
+    title: 'Location | Darna',
+  },
+  {
+    path: 'colocation',
+    loadComponent: () =>
+      import('./features/properties/pages/rentals-page.component').then(
+        (module) => module.RentalsPageComponent,
+      ),
+    data: { propertyType: 'colocation' },
+    title: 'Colocation | Darna',
   },
   {
     path: 'login',
@@ -53,6 +70,14 @@ export const routes: Routes = [
         (module) => module.PropertyCreatePageComponent,
       ),
     title: 'Déposer une annonce | Darna',
+  },
+  {
+    path: 'property/:id',
+    loadComponent: () =>
+      import('./features/properties/pages/property-detail-page.component').then(
+        (module) => module.PropertyDetailPageComponent,
+      ),
+    title: 'Darna | Détail du bien',
   },
   {
     path: 'properties/:id',
@@ -119,20 +144,26 @@ export const routes: Routes = [
   {
     path: 'agencies',
     loadComponent: () =>
-      import('./features/agencies/agency-page.component').then((module) => module.AgencyPageComponent),
+      import('./features/agencies/agency-page.component').then(
+        (module) => module.AgencyPageComponent,
+      ),
     title: 'Agences immobilières | Darna',
   },
   {
     path: 'agencies/:id',
     loadComponent: () =>
-      import('./features/agencies/agency-page.component').then((module) => module.AgencyPageComponent),
+      import('./features/agencies/agency-page.component').then(
+        (module) => module.AgencyPageComponent,
+      ),
     title: 'Agence immobilière | Darna',
   },
   {
     path: 'agency',
     canActivate: [authGuard],
     loadComponent: () =>
-      import('./features/agencies/agency-page.component').then((module) => module.AgencyPageComponent),
+      import('./features/agencies/agency-page.component').then(
+        (module) => module.AgencyPageComponent,
+      ),
     title: 'Mon agence | Darna',
   },
   { path: '**', redirectTo: '' },

@@ -1,118 +1,125 @@
-@if (property$ | async; as property) {
+﻿@if (property$ | async; as property) {
   <main class="detail-page">
-    <nav class="breadcrumbs" aria-label="Fil d’Ariane">
-      <a routerLink="/">Annonces</a><span aria-hidden="true">/</span>
-      <span>{{ property.governorate }}</span><span aria-hidden="true">/</span>
-      <span>{{ property.delegation }}</span>
+    <nav class="breadcrumbs" aria-label="Fil d'Ariane">
+      <a routerLink="/">{{ translate('Accueil') }}</a>
+      <span aria-hidden="true">/</span>
+      <a routerLink="/rentals">{{ translate('Location') }}</a>
+      <span aria-hidden="true">/</span>
+      <span>{{ property.governorate }}</span>
     </nav>
 
-    <header class="detail-heading">
-      <div class="heading-copy">
-        <div class="eyebrow-row">
-          <p class="eyebrow">{{ property.delegation }}, {{ property.governorate }}</p>
-          <span class="listing-status">{{ property.transactionType === 'rent' ? 'À louer' : 'À vendre' }}</span>
-        </div>
-        <h1>{{ property.title }}</h1>
-        <p class="address"><span aria-hidden="true">⌖</span> {{ property.address }}</p>
-      </div>
-      <p class="detail-price" aria-label="Prix">
-        <strong>{{ property.price | number }} TND</strong>
-        @if (property.transactionType === 'rent') {
-          <span>par mois</span>
-        }
-      </p>
-    </header>
-
-    <div class="listing-highlights" aria-label="Caractéristiques principales">
-      @if (property.bedrooms > 0) {
-        <span><b>{{ property.bedrooms }}</b> chambres</span>
-      }
-      @if (property.bathrooms > 0) {
-        <span>
-          <b>{{ property.bathrooms }}</b>
-          {{ property.bathrooms === 1 ? 'salle de bain' : 'salles de bain' }}
-        </span>
-      }
-      <span><b>{{ property.surface }}</b> m²</span>
-      <span>{{ propertyTypeLabel(property.propertyType) }}</span>
-      @if (property.furnished) {
-        <span>Meublé</span>
-      }
-    </div>
-
-    <div class="photo-grid">
-      @for (image of property.images; track image; let first = $first) {
-        <img
-          [src]="image"
-          [alt]="property.title + (first ? ', photo principale' : '')"
-          [class.primary-photo]="first"
-        />
-      }
-      @if (!property.images.length) {
-        <div class="photo-placeholder">Photos non disponibles</div>
-      }
-    </div>
-
-    <div class="detail-columns">
-      <div class="listing-content">
-        <h2>À propos de ce bien</h2>
-        <p class="description-copy">{{ property.description }}</p>
-
-        <section class="property-features" aria-labelledby="features-title">
-          <h2 id="features-title">Caractéristiques</h2>
-          <div class="detail-specs">
-            @if (property.bedrooms > 0) {
-              <span><b>{{ property.bedrooms }}</b> chambres</span>
-            }
-            @if (property.bathrooms > 0) {
-              <span>
-                <b>{{ property.bathrooms }}</b>
-                {{ property.bathrooms === 1 ? 'salle de bain' : 'salles de bain' }}
-              </span>
-            }
-            <span><b>{{ property.surface }}</b> m² habitables</span>
-            <span><b>{{ property.parking ? 'Oui' : 'Non' }}</b> parking</span>
-            <span><b>{{ property.furnished ? 'Oui' : 'Non' }}</b> meublé</span>
+    <div class="detail-layout">
+      <div class="detail-main">
+        <section class="gallery">
+          <div class="gallery-main">
+            <img [src]="property.images[selectedImage] || property.images[0]" [alt]="property.title" />
+            <span class="status-badge" [class]="statusClass(property)">{{ translate(statusLabel(property)) }}</span>
+            <button type="button" class="fav-btn" [class.saved]="isSaved(property.id)" (click)="toggleFavorite(property.id)">
+              {{ isSaved(property.id) ? '♥' : '♡' }} {{ translate(isSaved(property.id) ? 'Enregistré' : 'Enregistrer') }}
+            </button>
           </div>
-        </section>
-
-        <section class="location-summary">
-          <div>
-            <h2>Emplacement</h2>
-            <p>{{ property.address }}, {{ property.delegation }}, {{ property.governorate }}</p>
-          </div>
-          <a href="#property-map">Voir la carte</a>
-        </section>
-      </div>
-
-      <aside class="contact-card" aria-label="Contacter l’annonceur">
-        <div class="contact-price">
-          <strong>{{ property.price | number }} TND</strong>
-          @if (property.transactionType === 'rent') {
-            <span>/ mois</span>
+          @if (property.images.length > 1) {
+            <div class="gallery-thumbs">
+              @for (image of property.images; track image; let i = $index) {
+                <button type="button" class="thumb" [class.active]="selectedImage === i" (click)="selectedImage = i">
+                  <img [src]="image" [alt]="property.title + ' photo ' + (i + 1)" loading="lazy" />
+                </button>
+              }
+            </div>
           }
+        </section>
+
+        <header class="detail-header">
+          <p class="property-type">{{ translate(propertyTypeLabel(property.propertyType)) }}</p>
+          <h1>{{ property.title }}</h1>
+          <p class="location">📍 {{ locationLabel(property) }}</p>
+          <div class="price-row">
+            <strong class="price">{{ property.price | number }} <span>TND / mois</span></strong>
+            @if (property.negotiable) { <span class="tag">{{ translate('Négociable') }}</span> }
+            @if (property.chargesIncluded) { <span class="tag">{{ translate('Charges incluses') }}</span> }
+          </div>
+        </header>
+
+        <section class="specs-bar">
+          @if (property.bedrooms > 0) { <div class="spec"><strong>{{ property.bedrooms }}</strong><span>{{ translate('Chambres') }}</span></div> }
+          @if (property.bathrooms > 0) { <div class="spec"><strong>{{ property.bathrooms }}</strong><span>{{ translate('Salles de bain') }}</span></div> }
+          <div class="spec"><strong>{{ property.surface }}</strong><span>m²</span></div>
+          <div class="spec"><strong>{{ property.furnished ? translate('Oui') : translate('Non') }}</strong><span>{{ translate('Meublé') }}</span></div>
+        </section>
+
+        <section class="content-block">
+          <h2>{{ translate('Description') }}</h2>
+          <p class="description">{{ property.description }}</p>
+        </section>
+
+        <section class="content-block">
+          <h2>{{ translate('Caractéristiques') }}</h2>
+          <div class="features-grid">
+            <div class="feature"><span class="label">{{ translate('Type') }}</span><span>{{ translate(propertyTypeLabel(property.propertyType)) }}</span></div>
+            <div class="feature"><span class="label">{{ translate('Disponibilité') }}</span><span>{{ translate(statusLabel(property)) }}</span></div>
+            <div class="feature"><span class="label">{{ translate('Surface') }}</span><span>{{ property.surface }} m²</span></div>
+            <div class="feature"><span class="label">{{ translate('Chambres') }}</span><span>{{ property.bedrooms }}</span></div>
+            <div class="feature"><span class="label">{{ translate('Salles de bain') }}</span><span>{{ property.bathrooms }}</span></div>
+            <div class="feature"><span class="label">{{ translate('Parking') }}</span><span>{{ property.parking ? translate('Oui') : translate('Non') }}</span></div>
+            <div class="feature"><span class="label">{{ translate('Meublé') }}</span><span>{{ property.furnished ? translate('Oui') : translate('Non') }}</span></div>
+            <div class="feature"><span class="label">{{ translate('Climatisation') }}</span><span>{{ property.airConditioning ? translate('Oui') : translate('Non') }}</span></div>
+            <div class="feature"><span class="label">{{ translate('Charges') }}</span><span>{{ property.chargesIncluded ? translate('Incluses') : translate('Non incluses') }}</span></div>
+          </div>
+        </section>
+
+        <section class="content-block">
+          <h2>{{ translate('Localisation approximative') }}</h2>
+          <p class="location-text">{{ locationLabel(property) }}</p>
+          <p class="location-note">{{ translate('La position affichée est indicative pour protéger la vie privée du propriétaire. L’adresse exacte est communiquée par l’annonceur.') }}</p>
+          @if (hasCoords(property)) {
+            <div class="detail-map-wrap">
+              <app-nearby-places [center]="{ latitude: property.latitude, longitude: property.longitude }" />
+            </div>
+          } @else {
+            <p class="no-map">{{ translate('La localisation précise n’a pas été fournie pour cette annonce.') }}</p>
+          }
+        </section>
+
+        <app-property-discussion [propertyId]="property.id" [ownerId]="property.ownerId" />
+      </div>
+
+      <aside class="detail-aside">
+        <div class="contact-card">
+          <p class="aside-label">{{ translate('Annonceur') }}</p>
+          <div class="owner-row">
+            <div class="owner-avatar">{{ property.ownerName.charAt(0) }}</div>
+            <div>
+              <strong class="owner-name">{{ property.ownerName }}</strong>
+              <p class="owner-meta">{{ publishedLabel(property.createdAt) }}</p>
+            </div>
+          </div>
+
+          <a class="btn-whatsapp" [href]="'https://wa.me/' + whatsappNumber(property)" target="_blank" rel="noopener noreferrer">
+            {{ translate('Contacter sur WhatsApp') }}
+          </a>
+          <a class="btn-call" [href]="'tel:' + property.ownerPhone">
+            {{ translate('Appeler') }}
+          </a>
+          <p class="contact-phone">{{ property.ownerPhone }}</p>
+
+          <div class="aside-actions">
+            <button type="button" class="action-link" (click)="shareProperty(property)">{{ translate('Partager') }}</button>
+            <button type="button" class="action-link" (click)="toggleFavorite(property.id)">{{ translate(isSaved(property.id) ? 'Retirer des favoris' : 'Enregistrer') }}</button>
+          </div>
+          @if (shareMessage) { <p class="share-msg" role="status">{{ translate(shareMessage) }}</p> }
+
+          <div class="safety-note">
+            <strong>{{ translate('Conseil de sécurité') }}</strong>
+            <p>{{ translate('Visitez le bien avant tout paiement. Ne versez jamais d’avance sans contrat.') }}</p>
+          </div>
         </div>
-        <p class="contact-label">ANNONCEUR</p>
-        <h2>{{ property.ownerName }}</h2>
-        <p class="contact-description">Contactez directement l’annonceur pour organiser une visite.</p>
-        <a class="contact-button" [href]="'tel:' + property.ownerPhone">Appeler l’annonceur</a>
-        <a
-          class="message-button"
-          [href]="'https://wa.me/' + property.ownerPhone.replace('+', '').replaceAll(' ', '')"
-          target="_blank"
-          rel="noopener noreferrer"
-          >Écrire sur WhatsApp</a
-        >
-        <small>Annonce publiée le {{ property.createdAt }}</small>
       </aside>
     </div>
-    <app-nearby-places [center]="property" />
-    <app-property-discussion [propertyId]="property.id" [ownerId]="property.ownerId" />
   </main>
 } @else {
   <main class="not-found">
-    <h1>Ce bien est introuvable</h1>
-    <p>L’annonce n’existe plus ou son adresse est incorrecte.</p>
-    <a routerLink="/">Retour aux annonces</a>
+    <h1>{{ translate('Annonce introuvable') }}</h1>
+    <p>{{ translate('Cette annonce n’existe plus ou a été supprimée.') }}</p>
+    <a routerLink="/rentals" class="btn-call">{{ translate('Voir les annonces') }}</a>
   </main>
 }

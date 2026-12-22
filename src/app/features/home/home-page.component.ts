@@ -1,286 +1,122 @@
-import { Component, DestroyRef, OnInit, ViewChild, inject } from '@angular/core';
+﻿import { Component, DestroyRef, OnInit, inject } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../core/services/auth.service';
 import { FavoritesService } from '../properties/services/favorites.service';
-import {
-  Property,
-  PropertyBounds,
-  PropertyFilters,
-  PropertyLocation,
-  PropertyType,
-  TransactionType,
-} from '../../core/models/property.model';
-import { GeoPoint, NearbyProperty, NearbySortOrder } from '../../core/models/geo.model';
+import { Property, PropertyFilters, PropertyLocation, PropertyType } from '../../core/models/property.model';
 import { PropertyService } from '../properties/services/property.service';
-import { NearbyPropertiesService } from '../properties/services/nearby-properties.service';
-import { PropertyMapComponent } from '../map/components/property-map.component';
 import { LanguageService } from '../../core/services/language.service';
+
+interface CityCard { name: string; governorate: string; image: string; count: number; }
 
 @Component({
   selector: 'app-home-page',
   standalone: true,
-  imports: [FormsModule, RouterLink, PropertyMapComponent],
+  imports: [FormsModule, RouterLink],
   templateUrl: './home-page.component.html',
   styleUrl: './home-page.component.scss',
 })
 export class HomePageComponent implements OnInit {
   private readonly propertyService = inject(PropertyService);
-  private readonly nearbyPropertiesService = inject(NearbyPropertiesService);
   readonly languageService = inject(LanguageService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
   private readonly auth = inject(AuthService);
   private readonly favorites = inject(FavoritesService);
   private readonly destroyRef = inject(DestroyRef);
-  @ViewChild(PropertyMapComponent) private propertyMap?: PropertyMapComponent;
 
   readonly propertyTypes: { value: PropertyType; label: string }[] = [
     { value: 'apartment', label: 'Appartement' },
     { value: 'house', label: 'Maison' },
     { value: 'villa', label: 'Villa' },
     { value: 'studio', label: 'Studio' },
-    { value: 'land', label: 'Terrain' },
+    { value: 'colocation', label: 'Colocation' },
     { value: 'commercial', label: 'Local commercial' },
   ];
-  readonly featuredGovernorates = [
-    { name: 'Tunis', image: 'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=700&q=80' },
-    { name: 'Ariana', image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=700&q=80' },
-    { name: 'Sousse', image: 'https://images.unsplash.com/photo-1519046904884-53103b34b206?auto=format&fit=crop&w=700&q=80' },
-    { name: 'Nabeul', image: 'https://images.unsplash.com/photo-1500375592092-40eb2168fd21?auto=format&fit=crop&w=700&q=80' },
-    { name: 'Sfax', image: 'https://images.unsplash.com/photo-1518005020951-eccb494ad742?auto=format&fit=crop&w=700&q=80' },
-    { name: 'Bizerte', image: 'https://images.unsplash.com/photo-1498307833015-e7b400441eb8?auto=format&fit=crop&w=700&q=80' },
-  ];
-  readonly featuredAgencies = [
-    { id: 'darna-immo', name: 'Darna Immobilier', location: 'Tunis', listings: 18, verified: true, image: 'https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=240&q=80' },
-    { id: 'maison-tunisie', name: 'Maison Tunisie', location: 'Nabeul', listings: 9, verified: false, image: 'https://images.unsplash.com/photo-1560518883-ce09059eeffa?auto=format&fit=crop&w=240&q=80' },
-    { id: 'sahel-habitat', name: 'Sahel Habitat', location: 'Sousse', listings: 14, verified: true, image: 'https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=240&q=80' },
+
+  readonly quickCities = [
+    { name: 'Tunis', governorate: 'Tunis', image: 'https://images.unsplash.com/photo-1583422409516-2895a77efded?auto=format&fit=crop&w=900&q=80' },
+    { name: 'La Marsa', governorate: 'Tunis', image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?auto=format&fit=crop&w=900&q=80' },
+    { name: 'Ariana', governorate: 'Ariana', image: 'https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?auto=format&fit=crop&w=900&q=80' },
+    { name: 'Sousse', governorate: 'Sousse', image: 'https://images.unsplash.com/photo-1564013799919-ab600027ffc6?auto=format&fit=crop&w=900&q=80' },
+    { name: 'Nabeul', governorate: 'Nabeul', image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=900&q=80' },
+    { name: 'Sfax', governorate: 'Sfax', image: 'https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=900&q=80' },
   ];
 
-  filters: PropertyFilters = this.emptyFilters();
+  search = { query: '', propertyType: '' as PropertyType | '', maxPrice: null as number | null };
   locations: PropertyLocation[] = [];
-  properties: Property[] = [];
   allProperties: Property[] = [];
-  featuredProperties: Property[] = [];
-  activePropertyId: string | null = null;
-  selectedPropertyId: string | null = null;
+  latestProperties: Property[] = [];
+  popularProperties: Property[] = [];
+  cityCards: CityCard[] = [];
   savedPropertyIds = new Set<string>();
-  nearbyProperties: NearbyProperty[] = [];
-  selectedProperty: Property | null = null;
-  userLocation: GeoPoint | null = null;
-  readonly proximityRadii = [
-    { meters: 500, label: '500 m' },
-    { meters: 1000, label: '1 km' },
-    { meters: 2000, label: '2 km' },
-    { meters: 5000, label: '5 km' },
-    { meters: 10000, label: '10 km' },
-  ];
-  radiusMeters = 2000;
-  nearbySortOrder: NearbySortOrder = 'nearest';
-  locating = false;
-  locationMessage = '';
-  view: 'list' | 'map' = 'list';
   loading = true;
-  mapBounds?: PropertyBounds;
-  errorMessage = '';
-  locationsError = '';
-
-  get delegations(): string[] {
-    return (
-      this.locations.find((location) => location.governorate === this.filters.governorate)
-        ?.delegations ?? []
-    );
-  }
+  activeCategory: PropertyType | '' = '';
 
   ngOnInit(): void {
-    if (window.matchMedia('(max-width: 700px)').matches) {
-      this.view = 'map';
-    }
     this.savedPropertyIds = new Set(this.favorites.getIds());
-    this.propertyService.getProperties().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((items) => {
-      this.allProperties = items.filter((item) => !item.status || item.status === 'PUBLISHED');
-      this.featuredProperties = items.filter((item) => item.featured && (!item.status || item.status === 'PUBLISHED'));
-    });
-    this.propertyService
-      .getLocations()
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (locations) => {
-          this.locations = locations;
-          this.locationsError = '';
-        },
-        error: (error: unknown) => {
-          this.locationsError =
-            error instanceof Error ? error.message : 'Impossible de charger les localisations.';
-        },
-      });
+    this.propertyService.getLocations().pipe(takeUntilDestroyed(this.destroyRef)).subscribe((locations) => (this.locations = locations));
 
-    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const transactionType = params.get('transactionType');
-      if (transactionType === 'rent' || transactionType === 'sale') {
-        this.filters.transactionType = transactionType;
-        this.refreshResults();
-      } else {
-        this.filters.transactionType = '';
-        this.refreshResults();
+    this.route.queryParamMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe(() => this.loadProperties());
+  }
+
+  loadProperties(): void {
+    this.loading = true;
+    this.propertyService.getProperties().pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
+      next: (items) => {
+        this.allProperties = items.filter((item) => (!item.status || item.status === 'PUBLISHED') && item.transactionType === 'rent');
+        this.applyFilters();
+        this.buildCityCards();
+        this.loading = false;
+      },
+      error: () => {
+        this.allProperties = [];
+        this.latestProperties = [];
+        this.popularProperties = [];
+        this.loading = false;
+      },
+    });
+  }
+
+  applyFilters(): void {
+    const q = this.normalize(this.search.query);
+    const filtered = this.allProperties.filter((property) => {
+      if (this.activeCategory && property.propertyType !== this.activeCategory) return false;
+      if (this.search.propertyType && property.propertyType !== this.search.propertyType) return false;
+      if (this.search.maxPrice !== null && property.price > this.search.maxPrice) return false;
+      if (q) {
+        const hay = this.normalize([property.governorate, property.delegation, property.neighborhood ?? '', property.address, property.title].join(' '));
+        if (!hay.includes(q)) return false;
       }
+      return true;
     });
+
+    this.latestProperties = [...filtered].sort((a, b) => b.createdAt.localeCompare(a.createdAt)).slice(0, 8);
+    this.popularProperties = [...filtered]
+      .sort((a, b) => Number(b.featured) - Number(a.featured) || (b.views ?? 0) - (a.views ?? 0) || b.createdAt.localeCompare(a.createdAt))
+      .slice(0, 4);
   }
 
-  selectTransaction(type: TransactionType | ''): void {
-    this.filters.transactionType = type;
-    this.refreshResults();
+  submitSearch(): void {
+    const queryParams: Record<string, string> = {};
+    if (this.search.query.trim()) queryParams['q'] = this.search.query.trim();
+    if (this.search.propertyType) queryParams['propertyType'] = this.search.propertyType;
+    if (this.search.maxPrice !== null) queryParams['maxPrice'] = String(this.search.maxPrice);
+    void this.router.navigate(['/rentals'], { queryParams });
   }
 
-  onGovernorateChange(): void {
-    this.filters.delegation = '';
+  setCategory(type: PropertyType | ''): void {
+    this.activeCategory = type;
+    this.applyFilters();
   }
 
-  search(): void {
-    this.refreshResults();
-  }
-
-  browseGovernorate(governorate: string): void {
-    this.filters.governorate = governorate;
-    this.filters.delegation = '';
-    this.refreshResults();
-    document.querySelector('.results-section')?.scrollIntoView({ behavior: 'smooth' });
-  }
-
-  browseType(propertyType: PropertyType): void {
-    this.filters.propertyType = propertyType;
-    this.refreshResults();
-    document.querySelector('.results-section')?.scrollIntoView({ behavior: 'smooth' });
-  }
-
-  governorateCount(governorate: string): number {
-    return this.allProperties.filter((property) => property.governorate === governorate).length;
-  }
-
-  resetFilters(): void {
-    this.filters = this.emptyFilters();
-    this.mapBounds = undefined;
-    this.refreshResults();
-  }
-
-  onMapBoundsChanged(bounds: PropertyBounds): void {
-    this.mapBounds = bounds;
-    this.refreshResults();
-  }
-
-  onPropertySelected(id: string): void {
-    this.selectedPropertyId = id;
-    this.userLocation = null;
-    const property =
-      this.properties.find((item) => item.id === id) ??
-      this.nearbyProperties.find((item) => item.property.id === id)?.property;
-    if (property) {
-      this.selectedProperty = property;
-      this.refreshNearbyProperties();
-      return;
-    }
-
-    this.propertyService
-      .getPropertyById(id)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe((selected) => {
-        this.selectedProperty = selected ?? null;
-        this.refreshNearbyProperties();
-      });
-  }
-
-  filterByProperty(property: Property): void {
-    this.filters = {
-      ...this.emptyFilters(),
-      transactionType: property.transactionType,
-      governorate: property.governorate,
-      delegation: property.delegation,
-      propertyType: property.propertyType,
-    };
-    this.mapBounds = undefined;
-    this.selectedPropertyId = property.id;
-    this.selectedProperty = property;
-    this.userLocation = null;
-    this.refreshResults();
-    this.refreshNearbyProperties();
-  }
-
-  openFilters(): void {
-    this.view = 'list';
-    setTimeout(() => {
-      document.getElementById('search-filters')?.scrollIntoView({
-        behavior: 'smooth',
-        block: 'center',
-      });
-    });
-  }
-
-  selectCardProperty(property: Property): void {
-    this.selectedPropertyId = property.id;
-    this.selectedProperty = property;
-    this.userLocation = null;
-    this.locationMessage = '';
-    this.refreshNearbyProperties();
-    this.propertyMap?.centerOnProperty(property);
-  }
-
-  selectNearbyProperty(item: NearbyProperty): void {
-    this.selectCardProperty(item.property);
-  }
-
-  onRadiusChange(): void {
-    this.refreshNearbyProperties();
-  }
-
-  onNearbySortChange(order: NearbySortOrder): void {
-    this.nearbySortOrder = order;
-    this.refreshNearbyProperties();
-  }
-
-  locateMe(): void {
-    if (!navigator.geolocation) {
-      this.locationMessage = 'La géolocalisation n’est pas disponible sur cet appareil.';
-      return;
-    }
-
-    this.locating = true;
-    this.locationMessage = '';
-    navigator.geolocation.getCurrentPosition(
-      (position) => {
-        const location: GeoPoint = {
-          latitude: position.coords.latitude,
-          longitude: position.coords.longitude,
-        };
-        this.userLocation = location;
-        this.selectedProperty = null;
-        this.selectedPropertyId = null;
-        this.locating = false;
-        this.propertyMap?.centerOnLocation(location);
-        this.refreshNearbyProperties();
-      },
-      (error) => {
-        this.locating = false;
-        this.locationMessage =
-          error.code === error.PERMISSION_DENIED
-            ? 'Autorisation de localisation refusée. Vous pouvez toujours choisir un bien sur la carte.'
-            : 'Votre position est momentanément indisponible.';
-      },
-      { enableHighAccuracy: false, maximumAge: 60_000, timeout: 10_000 },
-    );
-  }
-
-  formatDistance(distanceMeters: number): string {
-    return distanceMeters < 1000
-      ? `${Math.round(distanceMeters)} m`
-      : `${(distanceMeters / 1000).toFixed(1)} km`;
-  }
-
-  translate(text: string): string {
-    return this.languageService.translate(text);
+  browseCity(governorate: string): void {
+    void this.router.navigate(['/rentals'], { queryParams: { governorate } });
   }
 
   toggleSaved(id: string, event: Event): void {
+    event.preventDefault();
     event.stopPropagation();
     if (!this.auth.isAuthenticated()) {
       void this.router.navigate(['/login'], { queryParams: { returnUrl: this.router.url || '/' } });
@@ -289,85 +125,69 @@ export class HomePageComponent implements OnInit {
     this.savedPropertyIds = new Set(this.favorites.toggle(id));
   }
 
+  isSaved(id: string): boolean {
+    return this.savedPropertyIds.has(id);
+  }
+
   formatPrice(price: number): string {
     return new Intl.NumberFormat('fr-TN', { maximumFractionDigits: 0 }).format(price);
   }
 
   typeLabel(type: PropertyType): string {
-    return this.propertyTypes.find((propertyType) => propertyType.value === type)?.label ?? type;
-  }
-
-  private refreshResults(): void {
-    this.loading = true;
-    this.propertyService
-      .searchProperties({ ...this.filters }, this.mapBounds)
-      .pipe(takeUntilDestroyed(this.destroyRef))
-      .subscribe({
-        next: (result) => {
-          this.properties = result.properties;
-          if (
-            this.selectedPropertyId &&
-            !result.properties.some((property) => property.id === this.selectedPropertyId)
-          ) {
-            this.selectedPropertyId = null;
-          }
-          this.errorMessage = '';
-          this.loading = false;
-        },
-        error: (error: unknown) => {
-          this.properties = [];
-          this.errorMessage =
-            error instanceof Error
-              ? error.message
-              : 'Une erreur est survenue pendant la recherche.';
-          this.loading = false;
-        },
-      });
-  }
-
-  private refreshNearbyProperties(): void {
-    const selectedProperty = this.selectedProperty;
-    const userLocation = this.userLocation;
-    const nearby$ = selectedProperty
-      ? this.nearbyPropertiesService.getNearbyPropertiesByPropertyId(
-          selectedProperty.id,
-          this.radiusMeters,
-          this.nearbySortOrder,
-        )
-      : userLocation
-        ? this.nearbyPropertiesService.getNearbyPropertiesByLocation(
-            userLocation,
-            this.radiusMeters,
-            this.nearbySortOrder,
-          )
-        : null;
-
-    if (!nearby$) {
-      this.nearbyProperties = [];
-      return;
-    }
-
-    nearby$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe({
-      next: (nearby) => (this.nearbyProperties = nearby),
-      error: (error: unknown) => {
-        this.nearbyProperties = [];
-        this.locationMessage =
-          error instanceof Error ? error.message : 'Les biens à proximité ne sont pas disponibles.';
-      },
-    });
-  }
-
-  private emptyFilters(): PropertyFilters {
-    return {
-      transactionType: '',
-      governorate: '',
-      delegation: '',
-      propertyType: '',
-      minPrice: null,
-      maxPrice: null,
-      bedrooms: null,
-      furnished: false,
-      parking: false,
+    const labels: Record<PropertyType, string> = {
+      apartment: 'Appartement',
+      house: 'Maison',
+      villa: 'Villa',
+      studio: 'Studio',
+      land: 'Terrain',
+      commercial: 'Local commercial',
+      colocation: 'Colocation',
     };
+    return labels[type];
+  }
+
+  statusLabel(property: Property): string {
+    if (property.available === 'rented') return 'Loué';
+    if (property.available === 'soon') return 'Bientôt disponible';
+    return 'Disponible';
+  }
+
+  statusClass(property: Property): string {
+    if (property.available === 'rented') return 'status-rented';
+    if (property.available === 'soon') return 'status-soon';
+    return 'status-available';
+  }
+
+  publishedLabel(date: string): string {
+    const diff = Date.now() - new Date(date).getTime();
+    const days = Math.max(0, Math.floor(diff / (1000 * 60 * 60 * 24)));
+    if (days === 0) return "Publié aujourd'hui";
+    if (days === 1) return 'Publié il y a 1 jour';
+    if (days < 30) return `Publié il y a ${days} jours`;
+    const months = Math.floor(days / 30);
+    return months === 1 ? 'Publié il y a 1 mois' : `Publié il y a ${months} mois`;
+  }
+
+  translate(text: string): string {
+    return this.languageService.translate(text);
+  }
+
+  trackById(_: number, item: Property): string {
+    return item.id;
+  }
+
+  private buildCityCards(): void {
+    this.cityCards = this.quickCities.map((city) => ({
+      ...city,
+      count: this.allProperties.filter((property) => property.governorate === city.governorate).length,
+    }));
+  }
+
+  private normalize(value: string): string {
+    return value
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLocaleLowerCase('fr')
+      .trim();
   }
 }

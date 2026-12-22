@@ -1,7 +1,8 @@
 export type TransactionType = 'rent' | 'sale';
 
-export type PropertyType = 'apartment' | 'house' | 'villa' | 'studio' | 'land' | 'commercial';
+export type PropertyType = 'apartment' | 'house' | 'villa' | 'studio' | 'land' | 'commercial' | 'colocation';
 export type PropertyStatus = 'DRAFT' | 'PENDING' | 'PUBLISHED' | 'REJECTED' | 'RENTED' | 'SOLD';
+export type AvailabilityStatus = 'available' | 'soon' | 'rented';
 
 export interface Property {
   id: string;
@@ -14,6 +15,7 @@ export interface Property {
   governorate: string;
   delegation: string;
   address: string;
+  neighborhood?: string;
   latitude: number;
   longitude: number;
   bedrooms: number;
@@ -21,9 +23,17 @@ export interface Property {
   surface: number;
   furnished: boolean;
   parking: boolean;
+  petsAllowed?: boolean;
+  garden?: boolean;
+  balcony?: boolean;
+  airConditioning?: boolean;
   images: string[];
   ownerName: string;
   ownerPhone: string;
+  whatsapp?: string;
+  chargesIncluded?: boolean;
+  negotiable?: boolean;
+  available?: AvailabilityStatus;
   createdAt: string;
   featured: boolean;
   ownerId?: string;
@@ -41,6 +51,14 @@ export interface PropertyFilters {
   bedrooms: number | null;
   furnished: boolean;
   parking: boolean;
+  maxBedrooms?: number | null;
+  bathrooms?: number | null;
+  minSurface?: number | null;
+  maxSurface?: number | null;
+  petsAllowed?: boolean;
+  garden?: boolean;
+  balcony?: boolean;
+  airConditioning?: boolean;
 }
 
 export interface PropertyBounds {

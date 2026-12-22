@@ -2,9 +2,10 @@ import { Component, ElementRef, OnDestroy, OnInit, ViewChild, inject } from '@an
 import { DecimalPipe } from '@angular/common';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import * as L from 'leaflet';
 import { AuthService } from '../../../core/services/auth.service';
 import { Property, PropertyType, TransactionType } from '../../../core/models/property.model';
-import { GoogleMapsService } from '../../map/services/google-maps.service';
+import { LeafletMapService } from '../../map/services/leaflet-map.service';
 import { PropertyService } from '../services/property.service';
 
 @Component({
@@ -20,17 +21,44 @@ export class PropertyCreatePageComponent implements OnInit, OnDestroy {
   private readonly auth = inject(AuthService);
   private readonly route = inject(ActivatedRoute);
   private readonly router = inject(Router);
-  private readonly googleMaps = inject(GoogleMapsService);
+  private readonly leafletMaps = inject(LeafletMapService);
   @ViewChild('mapElement') private mapElement?: ElementRef<HTMLDivElement>;
-  private map?: google.maps.Map;
-  private marker?: google.maps.Marker;
-  private markerDragListener?: google.maps.MapsEventListener;
+  private map?: L.Map;
+  private marker?: L.Marker;
   readonly types: { value: PropertyType; label: string }[] = [
-    { value: 'apartment', label: 'Appartement' }, { value: 'house', label: 'Maison' },
-    { value: 'villa', label: 'Villa' }, { value: 'land', label: 'Terrain' },
-    { value: 'studio', label: 'Studio' }, { value: 'commercial', label: 'Local commercial' },
+    { value: 'apartment', label: 'Appartement' },
+    { value: 'house', label: 'Maison' },
+    { value: 'villa', label: 'Villa' },
+    { value: 'land', label: 'Terrain' },
+    { value: 'studio', label: 'Studio' },
+    { value: 'commercial', label: 'Local commercial' },
   ];
-  readonly governorates = ['Tunis', 'Ariana', 'Ben Arous', 'Manouba', 'Nabeul', 'Sousse', 'Sfax', 'Bizerte', 'Monastir', 'Gabès', 'Kairouan', 'Kasserine', 'Gafsa', 'Mahdia', 'Médenine', 'Jendouba', 'Kef', 'Siliana', 'Zaghouan', 'Béja', 'Tozeur', 'Kébili', 'Tataouine', 'Sidi Bouzid'];
+  readonly governorates = [
+    'Tunis',
+    'Ariana',
+    'Ben Arous',
+    'Manouba',
+    'Nabeul',
+    'Sousse',
+    'Sfax',
+    'Bizerte',
+    'Monastir',
+    'Gabès',
+    'Kairouan',
+    'Kasserine',
+    'Gafsa',
+    'Mahdia',
+    'Médenine',
+    'Jendouba',
+    'Kef',
+    'Siliana',
+    'Zaghouan',
+    'Béja',
+    'Tozeur',
+    'Kébili',
+    'Tataouine',
+    'Sidi Bouzid',
+  ];
   readonly form = this.fb.nonNullable.group({
     transactionType: ['rent' as TransactionType, Validators.required],
     propertyType: ['apartment' as PropertyType, Validators.required],
@@ -86,8 +114,7 @@ export class PropertyCreatePageComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.markerDragListener?.remove();
-    this.marker?.setMap(null);
+    this.map?.remove();
     this.map = undefined;
   }
 
@@ -102,12 +129,13 @@ export class PropertyCreatePageComponent implements OnInit, OnDestroy {
     if (this.step === 4) setTimeout(() => this.initializeMap(), 0);
   }
 
-  previous(): void { this.step = Math.max(1, this.step - 1); }
+  previous(): void {
+    this.step = Math.max(1, this.step - 1);
+  }
 
-  selectLocation(event: google.maps.MapMouseEvent): void {
-    if (!event.latLng) return;
-    const latitude = Number(event.latLng.lat().toFixed(6));
-    const longitude = Number(event.latLng.lng().toFixed(6));
+  selectLocation(event: L.LeafletMouseEvent): void {
+    const latitude = Number(event.latlng.lat.toFixed(6));
+    const longitude = Number(event.latlng.lng.toFixed(6));
     this.form.patchValue({ latitude, longitude });
     this.placeMarker(latitude, longitude);
   }
@@ -129,7 +157,9 @@ export class PropertyCreatePageComponent implements OnInit, OnDestroy {
     input.value = '';
   }
 
-  removeImage(index: number): void { this.imageData = this.imageData.filter((_, i) => i !== index); }
+  removeImage(index: number): void {
+    this.imageData = this.imageData.filter((_, i) => i !== index);
+  }
 
   save(draft: boolean): void {
     this.errorMessage = '';
@@ -182,15 +212,21 @@ export class PropertyCreatePageComponent implements OnInit, OnDestroy {
       this.properties.saveProperty(property).subscribe();
       void this.router.navigate(['/my-properties']);
     } catch (error) {
-      this.errorMessage = error instanceof Error ? error.message : 'L’annonce n’a pas pu être enregistrée.';
+      this.errorMessage =
+        error instanceof Error ? error.message : 'L’annonce n’a pas pu être enregistrée.';
     }
   }
 
   private validStep(): boolean {
     const fields: Record<number, string[]> = {
-      1: ['transactionType'], 2: ['propertyType'], 3: ['title', 'description'],
+      1: ['transactionType'],
+      2: ['propertyType'],
+      3: ['title', 'description'],
       4: ['governorate', 'delegation', 'address', 'latitude', 'longitude'],
-      5: ['price', 'bedrooms', 'bathrooms', 'surface'], 6: [], 7: ['phone'], 8: [],
+      5: ['price', 'bedrooms', 'bathrooms', 'surface'],
+      6: [],
+      7: ['phone'],
+      8: [],
     };
     return (fields[this.step] ?? []).every((name) => this.form.get(name)?.valid);
   }
@@ -203,40 +239,54 @@ export class PropertyCreatePageComponent implements OnInit, OnDestroy {
     return 8;
   }
 
-  private async initializeMap(): Promise<void> {
+  private initializeMap(): void {
     if (!this.mapElement || this.map) return;
     this.mapError = '';
     try {
-      await this.googleMaps.load();
-      if (!this.mapElement) return;
       const value = this.form.getRawValue();
-      this.map = new google.maps.Map(this.mapElement.nativeElement, {
-        center: { lat: value.latitude, lng: value.longitude },
-        zoom: 13,
-        mapTypeControl: false,
-        streetViewControl: false,
-      });
-      this.map.addListener('click', (event: google.maps.MapMouseEvent) => this.selectLocation(event));
+      this.map = this.leafletMaps.createMap(
+        this.mapElement.nativeElement,
+        [value.latitude, value.longitude],
+        13,
+        (status) => {
+          this.mapError =
+            status === 'error'
+              ? 'Certaines tuiles de la carte ne sont pas disponibles. Vérifiez votre connexion.'
+              : status === 'loaded'
+                ? ''
+                : this.mapError;
+        },
+      );
+      this.map.on('click', (event: L.LeafletMouseEvent) => this.selectLocation(event));
       this.placeMarker(value.latitude, value.longitude);
+      setTimeout(() => this.map?.invalidateSize(), 0);
     } catch (error) {
       this.mapError =
-        error instanceof Error ? error.message : 'La carte Google Maps est indisponible.';
+        error instanceof Error ? error.message : 'La carte est momentanément indisponible.';
     }
   }
 
   private placeMarker(latitude: number, longitude: number): void {
     if (!this.map) return;
-    const position = { lat: latitude, lng: longitude };
+    const position: L.LatLngExpression = [latitude, longitude];
     if (this.marker) {
-      this.marker.setPosition(position);
+      this.marker.setLatLng(position);
     } else {
-      this.marker = new google.maps.Marker({ map: this.map, position, draggable: true });
-      this.markerDragListener = this.marker.addListener('dragend', () => {
-        const point = this.marker?.getPosition();
+      this.marker = L.marker(position, {
+        draggable: true,
+        icon: L.divIcon({
+          className: 'property-location-marker',
+          html: '<span></span>',
+          iconSize: [24, 24],
+          iconAnchor: [12, 12],
+        }),
+      }).addTo(this.map);
+      this.marker.on('dragend', (event: L.DragEndEvent) => {
+        const point = event.target.getLatLng();
         if (point) {
-        this.form.patchValue({
-            latitude: Number(point.lat().toFixed(6)),
-            longitude: Number(point.lng().toFixed(6)),
+          this.form.patchValue({
+            latitude: Number(point.lat.toFixed(6)),
+            longitude: Number(point.lng.toFixed(6)),
           });
         }
       });

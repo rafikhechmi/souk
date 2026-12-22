@@ -21,6 +21,65 @@ select {
   font: inherit;
 }
 
+.property-price-marker {
+  border: 0;
+  background: transparent;
+}
+
+.property-price-marker span {
+  display: grid;
+  min-width: 88px;
+  height: 32px;
+  place-items: center;
+  padding: 0 8px;
+  border: 2px solid #fff;
+  border-radius: 7px;
+  color: #fff;
+  background: #12394b;
+  box-shadow: 0 2px 7px #12394b55;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.property-price-marker span.highlighted {
+  color: #12394b;
+  background: #55d0bd;
+}
+
+.property-location-marker,
+.user-location-marker,
+.poi-marker {
+  border: 0;
+  background: transparent;
+}
+
+.property-location-marker span,
+.user-location-marker span {
+  display: block;
+  width: 20px;
+  height: 20px;
+  border: 4px solid #fff;
+  border-radius: 50%;
+  background: #0c817a;
+  box-shadow: 0 1px 6px #17324888;
+}
+
+.user-location-marker span {
+  background: #397dd0;
+}
+
+.poi-marker span {
+  display: grid;
+  width: 30px;
+  height: 30px;
+  place-items: center;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 6px #17324866;
+  font-size: 15px;
+}
+
 .search-hero-inner {
   display: grid;
   width: min(1400px, 100%);
@@ -92,7 +151,9 @@ select {
   background: rgba(255, 255, 255, 0.1);
   font-size: 11px;
   cursor: pointer;
-  transition: background-color 140ms ease, border-color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease;
 }
 
 .popular-searches button:hover {

@@ -63,4 +63,22 @@ describe('PropertyService', () => {
     expect(resultIds).toContain('dar-001');
     expect(resultIds).not.toContain('dar-009');
   });
+
+  it('filters rentals by extended amenity and surface filters', () => {
+    let resultIds: string[] = [];
+
+    service
+      .searchProperties({
+        ...filters,
+        transactionType: 'rent',
+        minSurface: 100,
+        petsAllowed: true,
+        airConditioning: true,
+      })
+      .subscribe((result) => {
+        resultIds = result.properties.map((property) => property.id);
+      });
+
+    expect(resultIds).toEqual(['dar-001']);
+  });
 });
